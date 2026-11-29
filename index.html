@@ -196,7 +196,7 @@ function viewLogin(){
  <form class="reg" id="lg" novalidate>
   <label class="f">${T('학번/사번','Student or employee ID')}<input id="lid" inputmode="numeric" autocomplete="username" maxlength="12"></label>
   <label class="f">${T('PIN (숫자 4~6자리)','PIN (4–6 digits)')}<input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"></label>
-  <p style="margin:0;font-size:13px;color:var(--mute)">${T('PIN을 잊었다면 도서관에 문의해 주세요. 도서관이 초기화하면 이 화면에서 새 PIN을 넣는 순간 그 번호로 다시 정해져요.','Forgot your PIN? Ask the library to reset it, then enter a new PIN here.')}</p>
+  <p style="margin:0;font-size:13px;color:var(--mute)">${T('PIN을 잊었다면 학번/사번을 적어 ebook_main@kaist.ac.kr 로 문의해 주세요. 도서관이 초기화하면 이 화면에서 새 PIN을 넣는 순간 그 번호로 다시 정해져요.','Forgot your PIN? Email ebook_main@kaist.ac.kr with your ID to reset it, then enter a new PIN here.')}</p>
   <div class="err" id="err" role="alert"></div>
   <div class="row"><button class="btn" type="submit">${T('이어 하기','Continue')}</button><button class="btn ghost" type="button" id="lback">${T('처음으로','Back')}</button></div></form></div>`;
  $('#lback').onclick=viewStart;
@@ -207,7 +207,7 @@ function viewLogin(){
   try{const j=await api({action:'login',idNo,phone:pin});const d=j.me;
    me={role:d.role,idNo,phone:pin,nickname:d.nickname,consent:true,stamps:d.stamps||{},learned:d.stamps||{},letter:d.letter||'',ref:d.ref||'',code:idNo};
    remember();setWho();loadWall();viewMap()}
-  catch(x){er(String(x.message)==='not registered'?T('등록된 학번/사번이 없어요. 처음이라면 ‘시작하기’로 등록해 주세요.','No registration found. Please register first.'):String(x.message)==='taken'?T('PIN이 맞지 않아요.','Wrong PIN.'):T('연결하지 못했어요. 잠시 후 다시 시도해 주세요.','Could not connect. Please try again.'))}};
+  catch(x){er(String(x.message)==='not registered'?T('등록된 학번/사번이 없어요. 처음이라면 ‘시작하기’로 등록해 주세요.','No registration found. Please register first.'):String(x.message)==='taken'?T('PIN이 맞지 않아요. 잊었다면 ebook_main@kaist.ac.kr 로 문의해 주세요.','Wrong PIN. Forgot it? Email ebook_main@kaist.ac.kr.'):T('연결하지 못했어요. 잠시 후 다시 시도해 주세요.','Could not connect. Please try again.'))}};
 }
 let delArmed=false;
 function viewMyInfo(){delArmed=false;
@@ -244,7 +244,7 @@ function viewReg(){
   <label class="f">${T('닉네임 (2~12자)','Nickname (2–12 characters)')}<input id="nick" maxlength="12" autocomplete="nickname"></label>
   <label class="f">${T('PIN 비밀번호 (숫자 4~6자리)','PIN (4–6 digits)')}<input id="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
   <label class="f">${T('PIN 확인','Confirm PIN')}<input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
-  <p style="margin:-6px 0 0;font-size:13px;color:var(--mute)">${T('다른 기기에서 이어 할 때 학번/사번과 함께 써요. 잊으면 도서관에 문의하면 다시 정할 수 있어요.','Use it with your ID to continue on another device. Forgot it? Ask the library to reset it.')}</p>
+  <p style="margin:-6px 0 0;font-size:13px;color:var(--mute)">${T('다른 기기에서 이어 할 때 학번/사번과 함께 써요. 잊으면 ebook_main@kaist.ac.kr 로 문의하면 다시 정할 수 있어요.','Use it with your ID to continue on another device. Forgot it? Email ebook_main@kaist.ac.kr to reset it.')}</p>
   <label class="f">${T('추천인 학번/사번 (선택)','Referrer’s student/employee ID (optional)')}<input id="ref" inputmode="numeric" autocomplete="off" maxlength="12"></label>
   <div class="consent">${T('수집 항목: 신분, 학번/사번, 닉네임, 추천인 학번/사번 · 목적: 행사 참여 확인, 경품 추첨·당첨 연락 · 공개 범위: 광장 게시판에는 닉네임과 편지만 공개되고, 학번/사번은 담당자만 볼 수 있어요 · 보유 기간: 행사 종료 후 파기','Collected: status, ID, nickname, referrer ID · Purpose: participation check, prize draw and winner contact · Only your nickname and letter are public; your ID is seen by staff only · Deleted after the event')}
    <label><input type="checkbox" id="ok"><span>${T('개인정보 수집·이용에 동의합니다.','I agree to the collection and use of my personal information.')}</span></label></div>
