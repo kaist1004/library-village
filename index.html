@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도서관 마을 탐험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly game tutorial, bilingual, short sentences
+   IDEA: an island map board game; three villages, a stamp card
+   PICTURE: illustrated SVG sea map with paper / e / letter islands
+   COLOUR and TYPE: deep sea blue ground, kraft, cyan, coral accents; Jua titles, Noto Sans KR body
+   LAYOUT: one game board panel, map first, villages as dialogue scenes, records saved to a Google Sheet */
+:root{color-scheme:light dark;
+--sea:light-dark(#2459d6,#13214f);--sea2:light-dark(#2f6cf0,#1b2d6b);
+--bg:light-dark(#eaf1ff,#0b1330);--card:light-dark(#ffffff,#141d42);--ink:light-dark(#14203f,#eef2ff);--mute:light-dark(#5a6789,#a7b2d6);
+--line:light-dark(#d5def4,#2a3768);--paper:#e9b872;--paperD:#b9813a;--e:#36d6c8;--eD:#139d93;--letter:#ff7a8a;--letterD:#d94b5e;--gold:#ffcf4a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.en{display:block;color:var(--mute);font-size:.82em;line-height:1.35;font-family:"Noto Sans KR",sans-serif}
+h1 .en,h2 .en,h3 .en{font-size:.45em;margin-top:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+header.top h1{font-size:clamp(30px,5vw,46px)}
+.who{font-size:14px;color:var(--mute);text-align:right}
+.board{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -24px #0b1e5a66}
+.fig{position:relative;aspect-ratio:900/520;background:var(--sea)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.isle{cursor:pointer}.isle:focus{outline:none}.isle:focus-visible .ring,.isle:hover .ring{stroke:#fff;stroke-width:5}
+.isle.locked{cursor:not-allowed;opacity:.55}
+.pad{padding:clamp(18px,3vw,28px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:700;min-height:46px;padding:10px 20px;border-radius:14px;border:0;background:var(--ink);color:var(--card);cursor:pointer;line-height:1.2}
+.btn .en{color:inherit;opacity:.75;font-weight:400}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+form.reg{display:grid;gap:16px;max-width:520px}
+label.f{display:grid;gap:6px;font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.consent{font-size:14px;background:var(--bg);border-radius:12px;padding:12px 14px}
+.consent label{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:8px}
+.consent input{width:22px;height:22px;flex:none;margin-top:2px}
+.err{color:var(--letterD);font-size:14px;min-height:1.2em}
+.stamps{display:flex;gap:10px;flex-wrap:wrap}
+.stamp{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:2px dashed var(--line);font-size:14px}
+.stamp.on{border-style:solid;color:#14203f}
+.stamp b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Jua}
+.scene{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start}
+.npc{display:flex;gap:14px;align-items:flex-start}
+.npc svg{width:92px;height:92px;flex:none}
+.bubble{position:relative;background:var(--bg);border-radius:18px;padding:14px 16px;font-size:17px}
+.bubble .en{font-size:14px;margin-top:6px}
+.mock{border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.mock .bar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:var(--line);font-size:12px;color:var(--mute)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:var(--card)}
+.mock ul{list-style:none;margin:0;padding:12px;display:grid;gap:8px}
+.mock li{padding:10px 12px;border-radius:10px;background:var(--card);font-size:14px}
+.mock li.hi{outline:3px solid var(--gold);box-shadow:0 0 0 6px #ffcf4a33;font-weight:700}
+.dots{display:flex;gap:6px;margin:16px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+.quiz{display:grid;gap:10px;margin-top:10px}
+.opt{text-align:left;font:inherit;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt.right{border-color:var(--eD);background:#36d6c822}.opt.wrong{border-color:var(--letterD)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:14px}
+.note{background:#fff4c2;color:#3b2f00;padding:12px 14px;border-radius:4px 14px 14px 14px;font-size:15px;transform:rotate(var(--r,0deg))}
+.note small{display:block;margin-top:6px;opacity:.7}
+.heart{display:inline-flex;gap:5px;align-items:center;margin-top:8px;font:inherit;font-size:13px;font-weight:700;padding:4px 10px;min-height:32px;border-radius:999px;border:1.5px solid #3b2f0055;background:#ffffff99;color:#3b2f00;cursor:pointer}.heart.on{background:#ff7a8a;border-color:#d94b5e;color:#fff}.heart[disabled]{cursor:default}
+.prize{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 14px;font-size:14px;margin:12px 0}
+.rec{border:2px dashed var(--line);border-radius:14px;padding:14px;margin:4px 0 16px}.book{background:var(--bg);border-radius:12px;padding:12px 14px;margin-top:10px}.book h4{margin:0 0 6px;font-size:17px}.book dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0;font-size:14px}.book dt{color:var(--mute)}.book dd{margin:0;overflow-wrap:anywhere}
+.banner{background:#fff4c2;color:#3b2f00;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.cert{text-align:center;padding:28px 18px}
+.cert h2{font-size:clamp(28px,4.5vw,42px)}
+.admin{margin-top:28px}
+.admin h2{font-size:26px;margin-bottom:10px}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.kpi b{display:block;font-size:22px;font-family:Jua}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{white-space:nowrap;color:var(--mute);font-weight:600}
+td.n{white-space:nowrap}
+.mini{white-space:nowrap;font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:34px}
+.hide{display:none!important}
+@media(max-width:700px){.scene{grid-template-columns:1fr}.npc svg{width:68px;height:68px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+/* PIXEL THEME — retro arcade: hard edges, stepped shadows, dot fonts */
+:root{--px:'DotGothic16','Do Hyeon','Noto Sans KR',monospace}
+h1,h2,h3,.jua{font-family:var(--px);letter-spacing:.02em}
+.en{font-family:'DotGothic16','Noto Sans KR',sans-serif}
+.board,.mock,.bubble,.btn,.opt,input,select,textarea,.stamp,.mini,.note,.heart,.prize,.rec,.book,.consent,.kpi div,.scroll,.banner{border-radius:0!important}
+.board{border:4px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.btn{border:3px solid var(--ink);box-shadow:4px 4px 0 #14203f99;font-family:var(--px);font-weight:400;transition:transform .05s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #14203f99}
+.btn.ghost{border:3px solid var(--ink)}
+.mini{border:2px solid var(--ink);font-family:var(--px)}
+.opt{border:3px solid var(--line);font-family:var(--px)}
+.bubble{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--line)}
+.mock{border:3px solid var(--ink)}.mock .bar{background:var(--ink);color:var(--card)}.mock .bar i{background:var(--gold)}
+.mock li.hi{outline:3px dashed var(--gold)}
+.dots i{border-radius:0;width:12px;height:12px}
+.stamp{border-width:3px}.stamp b{border-radius:0;font-family:var(--px)}
+.note{box-shadow:4px 4px 0 #3b2f0044;transform:none}
+.rec{border:3px dashed var(--ink)}.mock li{border-radius:0}
+.book{border:3px solid var(--line)}
+.npc svg,.sprite{image-rendering:pixelated;shape-rendering:crispEdges}
+.fig svg{shape-rendering:crispEdges}
+.fig text{font-family:'Do Hyeon','DotGothic16',sans-serif}
+.isle:hover .ring,.isle:focus-visible .ring{filter:brightness(1.12)}
+.librarian{display:flex;gap:12px;align-items:flex-start}.librarian svg{width:72px;height:72px;flex:none}
+@media(prefers-reduced-motion:no-preference){.npc svg{animation:bob 1.2s steps(2) infinite}@keyframes bob{50%{transform:translateY(-3px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>도서관 마을 탐험<span class="en">KAIST Library Village Tutorial</span></h1>
+    <div class="who" id="who"></div>
+  </header>
+  <div id="banner" class="banner hide"></div>
+  <main class="board" id="app"></main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=(ko,en)=>`${ko}<span class="en">${en}</span>`;
+const ROLES=[['ug','학사과정','Undergraduate'],['ms','석사과정','Master’s student'],['phd','박사과정','PhD student'],['staff','교직원','Staff'],['prof','교수','Faculty']];
+const roleName=v=>{const r=ROLES.find(x=>x[0]===v);return r?r[1]:v};
+const V=[
+ {id:'v1',ko:'종이마을',en:'Paper Village',c:'var(--paper)',cd:'var(--paperD)',npc:'paper',
+  hello:['어서 와요! 저는 책장지기 페이지예요. 인쇄도서 신청 방법을 알려줄게요.','Welcome! I’m Page, the shelf keeper. Let me show you how to request a print book.'],
+  steps:[
+   ['도서관 홈페이지에 접속해서 KAIST 계정으로 로그인해요.','Go to the library website and log in with your KAIST account.',['도서관 홈페이지','로그인 / Login','자료 검색'],1],
+   ['먼저 찾는 책을 검색해요. 도서관에 없으면 신청할 수 있어요.','Search for the book first. If the library doesn’t have it, you can request it.',['검색창: 책 제목 입력','검색 결과 없음 / No results','희망도서 신청 / Request a book'],1],
+   ['‘희망도서 신청’ 메뉴를 눌러요.','Click the “Request a Book” menu.',['내 서재 / My Library','희망도서 신청 / Request a Book','대출 현황'],1],
+   ['서명, 저자, 출판사를 입력하고 신청 버튼을 눌러요.','Enter the title, author and publisher, then press Submit.',['서명 / Title','저자 / Author · 출판사 / Publisher','신청 / Submit'],2],
+   ['신청 현황에서 진행 상태를 볼 수 있어요. 책이 들어오면 알림이 가고, 바로 빌릴 수 있어요.','Check the status in your request list. You’ll get a notice when it arrives, ready to borrow.',['신청 현황 / My Requests','처리중 → 입수 완료 / Processing → Arrived','대출 가능 알림 / Ready to borrow'],2]],
+  proof:['이제 직접 해 볼 차례예요! 아래 버튼으로 KAIST 도서관에 가서 읽고 싶은 인쇄책을 신청하고, 신청 완료 화면을 캡처해서 올려 주세요. 인증하면 스탬프를 받고, 세 마을을 모두 완료하면 경품에 응모돼요!','Your turn! Use the button below to visit the KAIST Library, request a print book, and upload a screenshot of the completed request. You’ll get a stamp, and finishing all three villages enters you into the prize draw!',['희망도서 신청 / Request a Book','신청이 완료되었습니다 / Request submitted','신청 현황 / My Requests'],1],
+  quiz:['찾는 인쇄책이 도서관에 없다면?','The print book you want isn’t in the library. What do you do?',
+   [['희망도서로 신청한다','Request it as a wish book',1],['다른 학교 도서관만 찾아본다','Only look at other libraries',0],['포기한다','Give up',0]]]},
+ {id:'v2',ko:'전자마을',en:'E-Village',c:'var(--e)',cd:'var(--eD)',npc:'e',
+  hello:['반가워요! 저는 픽셀이에요. 교보문고 전자도서관에서 전자책을 신청하고 읽는 방법을 알려줄게요.','Hi! I’m Pixel. I’ll show you how to request and read e-books in the Kyobo e-book library. (Korean-language e-books only — sorry, international friends!)'],
+  steps:[
+   ['도서관 홈페이지에서 교보문고 전자도서관으로 들어가요.','From the library website, open the Kyobo e-book library.',['도서관 홈페이지','전자도서관 / eBook Library','교보문고 전자도서관 / Kyobo eBook Library'],2],
+   ['도서관 계정으로 로그인하고 읽고 싶은 전자책을 검색해요.','Log in with your library account and search for the e-book.',['로그인 / Login','검색: 전자책 제목','검색 결과'],1],
+   ['없는 책이면 ‘희망도서 신청’을 눌러 신청해요.','If it isn’t there, press “Request” to ask for it.',['검색 결과 없음 / No results','희망도서 신청 / Request','신청 내역'],1],
+   ['책이 들어오면 앱(예: 교보eBook)에서 대출해서 읽어요.','When it’s added, borrow it and read it in the app (e.g. Kyobo eBook).',['앱 설치 / Install app','대출 / Borrow','바로 읽기 / Read now'],1],
+   ['대출 기간이 끝나면 자동으로 반납돼요. 도서관에 오지 않아도 돼요.','It returns itself when the loan ends. No trip to the library needed.',['대출 기간 / Loan period','자동 반납 / Auto return','다음 책 빌리기'],1]],
+  proof:['이제 직접 해 볼 차례예요! 아래 버튼으로 KAIST 도서관에 가서 교보문고 전자도서관에서 전자책을 신청하고, 신청 완료 화면을 캡처해서 올려 주세요. 인증하면 스탬프를 받고, 세 마을을 모두 완료하면 경품에 응모돼요!','Your turn! Use the button below to visit the KAIST Library, request an e-book in the Kyobo e-book library, and upload a screenshot of the completed request. You’ll get a stamp, and finishing all three villages enters you into the prize draw!',['교보문고 전자도서관 / Kyobo eBook Library','희망도서 신청 완료 / Request submitted','신청 내역 / My Requests'],1],
+  quiz:['전자도서를 다 읽으면 반납하러 도서관에 가야 할까?','Do you need to visit the library to return an e-book?',
+   [['아니요, 기간이 끝나면 자동 반납돼요','No, it returns automatically',1],['네, 데스크에 가야 해요','Yes, at the front desk',0],['반납하지 않아도 계속 내 것이에요','No, I keep it forever',0]]]},
+ {id:'v3',ko:'편지마을',en:'Letter Village',c:'var(--letter)',cd:'var(--letterD)',npc:'letter',
+  hello:['마지막 마을이에요! 저는 우체통 포스티예요. 후배나 미래의 나에게 한 줄 편지를 남겨 주세요.','Last stop! I’m Posty the mailbox. Leave a one-line letter to a junior or your future self.']}
+];
+/* ▼ 구글 Apps Script 웹 앱 주소를 따옴표 안에 붙여 넣으세요 / Paste the Apps Script web app URL here */
+const API_URL='https://script.google.com/macros/s/AKfycbw3w2e3fsg1zZWEi2EgYz22DFbR9sK35PY98satERX5d1TreG2-yVGEMiYGtXQqlLBdVQ/exec';
+let me=null,local=!API_URL,myKey='';
+const KEY='kaist-lib-village';
+const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}};
+async function api(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
+const app=$('#app');
+
+const PAL={k:'#1a1a2e',w:'#ffffff',s:'#f5c9a0',S:'#d99c74',p:'#ff9aa8',h:'#4a2c1a',H:'#2b1a10',b:'#e9b872',B:'#b9813a',o:'#8a5a2b',e:'#36d6c8',E:'#139d93',t:'#14203f',r:'#ff7a8a',R:'#d94b5e',y:'#ffcf4a',g:'#3f9d6a',G:'#2a6e4a',v:'#7a5cd6',V:'#5a3fb0',n:'#9aa7c7'};
+const SPR={
+paper:["................","...kkkkkkkkkk...","..kBbbbbbbbbbk..","..kBbbbbbbbbbk..","..kBbwwbbwwbbk..","..kBbwkbbwkbbk..","..kBbbbbbbbbbk..","..kBbpbbbbpbbk..","..kBbbbkkbbbbk..","..kBbbbbbbbbbk..","..kBwwwwwwwwwk..","..kBbbbbbbbbbk..","..kkkkkkkkkkkk..","...kk......kk...","...kk......kk...","................"],
+e:["................",".kkkkkkkkkkkkkk.",".kttttttttttttk.",".kteeeeeeeeeetk.",".kteewweewweetk.",".kteewkeewkeetk.",".kteeeeeeeeeetk.",".kteeekeekeeetk.",".kteeeekkeeeetk.",".kttttttttttttk.",".kkkkkkkkkkkkkk.","......kttk......","......kttk......","....kkkkkkkk....","...knnnnnnnnk...","...kkkkkkkkkk..."],
+letter:["................","....kkkkkkkk....","...kRrrrrrrrRk..","..kRrrrrrrrrrRk.","..kRrrrrrrrrrRk.","..kRrwwrrrwwrRk.","..kRrwkrrrwkrRk.","..kRrrrrrrrrrRk.","..kRkkkkkkkkkRk.","..kRrrrkkrrrrRk.","..kRrrrrrrrrrRk.","..kkkkkkkkkkkkk.","......kook......","......kook......","....kkkookkk....","................"],
+lib1:["....kkkkkkkk....","...kHHhhhhhhk...","..kHhhhhhhhhhk..","..khhssssssshk..","..khkkksskkkhk..","..khkwksskwkhk..","..khkkksskkkhk..","..khsssssssshk..","...kspssssspk...","...kssskksssk...","....kssssssk....","...kgggwwgggk...","..kgggbbbbgggk..","..kssgbBBbgssk..","..kgggbbbbgggk..","...kkkk..kkkk..."],
+lib2:["................","....kkkkkkkk....","...kvvvvvvvvk...","..kvVvvvvvvVvk..","..kHHHHHHHHHHk..","..kHssssssssHk..","..kHswksswkssk..","..kHsssssssssk..","...kspssssspk...","...kssskksssk...","....kssssssk....","...keeewweeek...","..keeekttkeeek..","..kssktyytkssk..","..keeekttkeeek..","...kkkk..kkkk..."]};
+function sprite(k,cls){const rows=SPR[k];let r='';rows.forEach((row,y)=>{let x=0;while(x<16){const c=row[x]||'.';let n=1;while(x+n<16&&(row[x+n]||'.')===c)n++;if(c!=='.'&&c!==' '&&PAL[c])r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`;x+=n}});
+ return `<svg class="${cls||'sprite'}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+function npcSvg(k){return sprite(k)}
+function stampsHtml(){const s=me?.stamps||{};return `<div class="stamps">${V.map((v,i)=>`<span class="stamp ${s[v.id]?'on':''}" style="${s[v.id]?`background:${v.c};border-color:${v.cd}`:''}"><b style="background:${s[v.id]?v.cd:'var(--line)'}">${i+1}</b>${v.ko} <span style="opacity:.7">${v.en}</span></span>`).join('')}</div>`}
+const done=id=>!!(me?.stamps||{})[id];
+const learned=id=>!!(me?.learned||{})[id]||done(id);
+const unlocked=i=>i===0||learned(V[i-1].id);
+
+function setWho(){$('#who').innerHTML=me?`${esc(me.nickname)} · ${esc(roleName(me.role))}<br><button class="mini" id="myInfo" style="margin-top:4px">${T('내 정보 수정·삭제','Edit or delete my info').replace('<span class="en">',' / ').replace('</span>','')}</button>`:'';const b=$('#myInfo');if(b)b.onclick=viewMyInfo}
+function banner(ko,en){const b=$('#banner');b.innerHTML=T(ko,en);b.classList.remove('hide')}
+
+function viewStart(){
+ app.innerHTML=`${mapSvg(true)}<div class="pad"><h2 style="font-size:clamp(24px,3.6vw,34px)">${T('세 마을을 돌며 도서관 이용법을 배워요','Visit three villages and learn how to use the library')}</h2>
+ <p>${T('종이마을에서 인쇄도서 신청, 전자마을에서 전자도서 신청을 배우고, 편지마을에서 한 줄 편지를 남기면 탐험 완료!','Learn print book requests in Paper Village, e-book requests in E-Village, then leave a one-line letter in Letter Village.')}</p>
+ ${PRIZE()}<div class="row"><button class="btn" id="go">${T('시작하기','Start')}</button><button class="btn ghost" id="cont">${T('이미 등록했어요 (이어 하기)','I already registered (continue)')}</button><button class="btn ghost" id="pz">${T('광장 게시판 구경하기','Visit the Plaza board')}</button></div></div>`;
+ $('#go').onclick=viewReg;$('#cont').onclick=viewLogin;$('#pz').onclick=()=>viewPlaza(viewStart);
+}
+async function storeInfo(n){if(!local)await api({action:'update',idNo:me.idNo,phone:me.phone,newIdNo:n.idNo,newPhone:n.phone,role:n.role,nickname:n.nickname})}
+async function wipeMe(){if(!local)await api({action:'delete',idNo:me.idNo,phone:me.phone});try{localStorage.removeItem(KEY)}catch(_){}}
+function viewLogin(){
+ app.innerHTML=`<div class="pad"><h2 style="font-size:30px;margin-bottom:16px">${T('이어 하기','Continue')}</h2>
+ <form class="reg" id="lg" novalidate>
+  <label class="f">${T('학번/사번','Student or employee ID')}<input id="lid" inputmode="numeric" autocomplete="username" maxlength="12"></label>
+  <label class="f">${T('PIN (숫자 4~6자리)','PIN (4–6 digits)')}<input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"></label>
+  <p style="margin:0;font-size:13px;color:var(--mute)">${T('PIN을 잊었다면 도서관에 문의해 주세요. 도서관이 초기화하면 이 화면에서 새 PIN을 넣는 순간 그 번호로 다시 정해져요.','Forgot your PIN? Ask the library to reset it, then enter a new PIN here.')}</p>
+  <div class="err" id="err" role="alert"></div>
+  <div class="row"><button class="btn" type="submit">${T('이어 하기','Continue')}</button><button class="btn ghost" type="button" id="lback">${T('처음으로','Back')}</button></div></form></div>`;
+ $('#lback').onclick=viewStart;
+ $('#lg').onsubmit=async e=>{e.preventDefault();const er=m=>$('#err').innerHTML=m;
+  const idNo=$('#lid').value.trim(),pin=$('#lpin').value.trim();
+  if(!/^[0-9A-Za-z]{4,12}$/.test(idNo)||!/^[0-9]{4,6}$/.test(pin))return er(T('학번/사번과 PIN(숫자 4~6자리)을 확인해 주세요.','Check your ID and 4–6 digit PIN.'));
+  if(local)return er(T('미리보기 모드에서는 이어 하기를 쓸 수 없어요.','Not available in preview mode.'));
+  try{const j=await api({action:'login',idNo,phone:pin});const d=j.me;
+   me={role:d.role,idNo,phone:pin,nickname:d.nickname,consent:true,stamps:d.stamps||{},learned:d.stamps||{},letter:d.letter||'',ref:d.ref||'',code:idNo};
+   remember();setWho();loadWall();viewMap()}
+  catch(x){er(String(x.message)==='not registered'?T('등록된 학번/사번이 없어요. 처음이라면 ‘시작하기’로 등록해 주세요.','No registration found. Please register first.'):String(x.message)==='taken'?T('PIN이 맞지 않아요.','Wrong PIN.'):T('연결하지 못했어요. 잠시 후 다시 시도해 주세요.','Could not connect. Please try again.'))}};
+}
+let delArmed=false;
+function viewMyInfo(){delArmed=false;
+ app.innerHTML=`<div class="pad"><h2 style="font-size:30px;margin-bottom:16px">${T('내 정보','My info')}</h2>
+ <form class="reg" id="mi" novalidate>
+  <label class="f">${T('신분','Status')}<select id="role">${ROLES.map(r=>`<option value="${r[0]}" ${me.role===r[0]?'selected':''}>${r[1]} / ${r[2]}</option>`).join('')}</select></label>
+  <label class="f">${T('학번/사번','Student or employee ID')}<input id="idno" inputmode="numeric" maxlength="12" value="${esc(me.idNo)}"></label>
+  <label class="f">${T('닉네임 (2~12자)','Nickname (2–12 characters)')}<input id="nick" maxlength="12" value="${esc(me.nickname)}"></label>
+  <p style="margin:0;font-size:14px">${T(`입력한 추천인: ${esc(me.ref||'없음')}`,`Referrer entered: ${esc(me.ref||'none')}`)}</p>
+  <div class="err" id="err" role="alert"></div>
+  <div class="row"><button class="btn" type="submit">${T('저장','Save')}</button><button class="btn ghost" type="button" id="cancel">${T('취소','Cancel')}</button></div>
+ </form>
+ <div class="consent" style="margin-top:28px;max-width:520px"><b>${T('내 기록 삭제','Delete my record')}</b>
+  <p style="margin:6px 0 10px">${T('등록 정보, 스탬프, 인증 캡처, 한 줄 편지, 내가 누른 좋아요가 모두 지워지고 처음부터 다시 시작해요. 되돌릴 수 없어요.','Your registration, stamps, screenshots, letter and likes are deleted and you start over. This can’t be undone.')}</p>
+  <button class="btn ghost" id="del" style="border-color:var(--letterD);color:var(--letterD)">${T('기록 지우고 처음부터','Delete and start over')}</button><div class="err" id="derr"></div></div></div>`;
+ $('#cancel').onclick=viewMap;
+ $('#mi').onsubmit=async e=>{e.preventDefault();const er=m=>$('#err').innerHTML=m;
+  const n={role:$('#role').value,idNo:$('#idno').value.trim(),nickname:$('#nick').value.trim()};
+  if(!/^[0-9A-Za-z]{4,12}$/.test(n.idNo))return er(T('학번/사번을 확인해 주세요.','Please check your ID number.'));
+  if(n.nickname.length<2)return er(T('닉네임은 2자 이상이에요.','Nickname needs at least 2 characters.'));
+  n.phone=me.phone;try{await storeInfo(n);Object.assign(me,n,{code:n.idNo});remember();setWho();
+   wallDocs.forEach(d=>{if(d.id&&d.id===myLetterId())d.nickname=n.nickname});viewMap()}
+  catch(x){er(String(x&&x.message)==='taken'?T('이미 등록된 학번/사번이에요.','That ID is already registered.'):T('저장하지 못했어요. 다시 시도해 주세요.','Could not save. Please try again.'))}};
+ $('#del').onclick=async()=>{if(!delArmed){delArmed=true;$('#del').innerHTML=T('정말 지울까요? 한 번 더 누르면 삭제돼요','Are you sure? Press again to delete');return}
+  $('#del').disabled=true;
+  try{await wipeMe();me=null;myLikes=new Set();wallDocs=wallDocs.filter(d=>d.id!==myLetterId());setWho();viewStart()}
+  catch(_){$('#del').disabled=false;$('#derr').innerHTML=T('삭제하지 못했어요. 다시 시도해 주세요.','Could not delete. Please try again.')}};
+}
+function viewReg(){
+ app.innerHTML=`<div class="pad"><h2 style="font-size:30px;margin-bottom:16px">${T('탐험가 등록','Explorer registration')}</h2>
+ <form class="reg" id="reg" novalidate>
+  <label class="f">${T('신분','Status')}<select id="role" required><option value="">선택 / Select</option>${ROLES.map(r=>`<option value="${r[0]}">${r[1]} / ${r[2]}</option>`).join('')}</select></label>
+  <label class="f"><span id="idl">${T('학번 또는 사번','Student or employee ID')}</span><input id="idno" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+  <label class="f">${T('닉네임 (2~12자)','Nickname (2–12 characters)')}<input id="nick" maxlength="12" autocomplete="nickname"></label>
+  <label class="f">${T('PIN 비밀번호 (숫자 4~6자리)','PIN (4–6 digits)')}<input id="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
+  <label class="f">${T('PIN 확인','Confirm PIN')}<input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
+  <p style="margin:-6px 0 0;font-size:13px;color:var(--mute)">${T('다른 기기에서 이어 할 때 학번/사번과 함께 써요. 잊으면 도서관에 문의하면 다시 정할 수 있어요.','Use it with your ID to continue on another device. Forgot it? Ask the library to reset it.')}</p>
+  <label class="f">${T('추천인 학번/사번 (선택)','Referrer’s student/employee ID (optional)')}<input id="ref" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+  <div class="consent">${T('수집 항목: 신분, 학번/사번, 닉네임, 추천인 학번/사번 · 목적: 행사 참여 확인, 경품 추첨·당첨 연락 · 공개 범위: 광장 게시판에는 닉네임과 편지만 공개되고, 학번/사번은 담당자만 볼 수 있어요 · 보유 기간: 행사 종료 후 파기','Collected: status, ID, nickname, referrer ID · Purpose: participation check, prize draw and winner contact · Only your nickname and letter are public; your ID is seen by staff only · Deleted after the event')}
+   <label><input type="checkbox" id="ok"><span>${T('개인정보 수집·이용에 동의합니다.','I agree to the collection and use of my personal information.')}</span></label></div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="row"><button class="btn" type="submit">${T('등록하고 지도 보기','Register and open the map')}</button></div>
+ </form></div>`;
+ $('#role').onchange=e=>{const s=['staff','prof'].includes(e.target.value);$('#idl').innerHTML=s?T('사번','Employee ID'):T('학번','Student ID')};
+ $('#reg').onsubmit=async e=>{e.preventDefault();
+  const role=$('#role').value,idNo=$('#idno').value.trim(),nickname=$('#nick').value.trim();
+  const er=m=>$('#err').innerHTML=m;
+  if(!role)return er(T('신분을 선택해 주세요.','Please choose your status.'));
+  if(!/^[0-9A-Za-z]{4,12}$/.test(idNo))return er(T('학번/사번을 숫자로 입력해 주세요.','Please enter your ID number.'));
+  if(nickname.length<2)return er(T('닉네임은 2자 이상이에요.','Nickname needs at least 2 characters.'));
+  if(!$('#ok').checked)return er(T('개인정보 수집·이용 동의가 필요해요.','Consent is required to take part.'));
+  const ref=$('#ref').value.trim();
+  if(ref&&(!/^[0-9A-Za-z]{4,12}$/.test(ref)||ref===idNo))return er(T('추천인 학번/사번을 다시 확인해 주세요. (본인 번호는 안 돼요)','Please check the referrer ID (it can’t be your own).'));
+  const phone=$('#pin').value.trim();
+  if(!/^[0-9]{4,6}$/.test(phone))return er(T('PIN은 숫자 4~6자리로 정해 주세요.','Your PIN must be 4–6 digits.'));
+  if(phone!==$('#pin2').value.trim())return er(T('PIN 확인이 맞지 않아요.','The PINs don’t match.'));
+  const nm={role,idNo,phone,nickname,consent:true,createdAt:Date.now(),stamps:{},letter:'',ref,code:idNo};
+  if(!local){try{await api({action:'save',role,idNo,phone,nickname,stamps:{},letter:'',ref,code:idNo})}
+   catch(x){return er(String(x.message)==='taken'?T('이미 등록된 학번/사번이에요. 시작 화면의 ‘이미 등록했어요’에서 PIN으로 이어 해 주세요.','This ID is already registered. Use “I already registered” with your PIN.'):T('등록하지 못했어요. 인터넷 연결을 확인해 주세요.','Could not register. Check your connection.'))}}
+  me=nm;remember();setWho();viewMap();
+ };
+}
+async function save(){
+ remember();
+ if(local)return;
+ try{await api({action:'save',role:me.role,idNo:me.idNo,phone:me.phone,nickname:me.nickname,stamps:me.stamps,letter:me.letter||'',ref:me.ref||'',code:me.code})}
+ catch(e){if(String(e.message)==='taken')banner('학번/사번 또는 PIN이 맞지 않아 저장하지 못했어요. 시작 화면에서 ‘이미 등록했어요’로 다시 들어와 주세요.','Could not save: ID or PIN mismatch. Please sign in again with “I already registered”.');else banner('기록을 저장하지 못했어요. 인터넷 연결을 확인해 주세요. 탐험은 계속할 수 있어요.','Your progress could not be saved. Check your connection; you can keep playing.')}
+}
+function pixIsle(cx,cy,rx,ry,fill,extra){const st=10;let o='';for(let yy=-ry;yy<ry;yy+=st){const m=yy+st/2,w=Math.round(rx*Math.sqrt(Math.max(0,1-(m/ry)**2))/st)*st;if(w>0)o+=`<rect x="${cx-w}" y="${cy+yy}" width="${2*w}" height="${st}" fill="${fill}" ${extra||''}/>`}return o}
+function mapSvg(preview){
+ const pos=[[200,340],[455,205],[715,350]];
+ const isl=V.map((v,i)=>{const[x,y]=pos[i];const lock=!preview&&!unlocked(i);const ok=!preview&&done(v.id);const pend=!preview&&!ok&&learned(v.id);
+  const deco=v.npc==='paper'?`<g fill="${v.c}" stroke="${v.cd}" stroke-width="3"><rect x="${x-60}" y="${y-62}" width="26" height="54"/><rect x="${x-30}" y="${y-80}" width="30" height="72"/><rect x="${x+4}" y="${y-56}" width="24" height="48"/><rect x="${x+32}" y="${y-70}" width="28" height="62"/></g>`
+   :v.npc==='e'?`<g><rect x="${x-56}" y="${y-84}" width="34" height="76" fill="#14203f"/><rect x="${x-50}" y="${y-78}" width="22" height="50" fill="${v.c}"/><rect x="${x-14}" y="${y-100}" width="40" height="92" fill="#14203f"/><rect x="${x-8}" y="${y-94}" width="28" height="64" fill="${v.c}"/><rect x="${x+32}" y="${y-62}" width="28" height="54" fill="#14203f"/><rect x="${x+37}" y="${y-57}" width="18" height="34" fill="${v.c}"/></g>`
+   :`<g stroke="${v.cd}" stroke-width="3"><rect x="${x-58}" y="${y-62}" width="70" height="54" fill="#fff"/><path d="M${x-58} ${y-62} l35 26 l35 -26" fill="none"/><rect x="${x+22}" y="${y-74}" width="34" height="58" fill="${v.c}"/><rect x="${x+30}" y="${y-60}" width="18" height="5" fill="#14203f" stroke="none"/><rect x="${x+36}" y="${y-16}" width="6" height="14" fill="${v.cd}"/></g>`;
+  return `<g class="isle ${lock?'locked':''}" data-i="${i}" tabindex="${preview?-1:0}" role="button" aria-label="${v.ko} ${v.en}">
+   ${pixIsle(x,y+18,130,56,"#0d2b7a",'opacity=".35"')}
+   <g class="ring">${pixIsle(x,y,124,52,"#f6e7c4")}${pixIsle(x,y-6,104,38,"#9fd67b")}<rect x="${x-70}" y="${y-20}" width="10" height="10" fill="#6fbf52"/><rect x="${x+62}" y="${y}" width="10" height="10" fill="#6fbf52"/></g>${deco}
+   <rect x="${x-74}" y="${y+26}" width="148" height="44" fill="#fff" stroke="#14203f" stroke-width="3"/>
+   <text x="${x}" y="${y+46}" text-anchor="middle" font-family="Do Hyeon" font-size="20" fill="#14203f">${i+1}. ${v.ko}</text>
+   <text x="${x}" y="${y+63}" text-anchor="middle" font-size="12" fill="#5a6789">${v.en}</text>
+   ${ok?`<g transform="translate(${x+92} ${y-50})"><rect x="-22" y="-22" width="44" height="44" fill="${v.cd}" stroke="#fff" stroke-width="4"/><path d="M-10 0 l7 8 l13 -15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>`:''}
+   ${pend?`<g transform="translate(${x+92} ${y-50})"><rect x="-22" y="-22" width="44" height="44" fill="var(--gold)" stroke="#fff" stroke-width="4"/><rect x="-12" y="-7" width="24" height="17" fill="#14203f"/><circle cy="2" r="5" fill="var(--gold)"/><rect x="-5" y="-11" width="10" height="5" fill="#14203f"/></g>`:''}
+   ${lock?`<g transform="translate(${x+92} ${y-50})"><rect x="-20" y="-20" width="40" height="40" fill="#14203f"/><rect x="-9" y="-3" width="18" height="14" fill="#fff"/><path d="M-5 -3 v-5 a5 5 0 0 1 10 0 v5" stroke="#fff" stroke-width="3" fill="none"/></g>`:''}
+  </g>`}).join('');
+ return `<div class="fig"><svg viewBox="0 0 900 520" role="img" aria-label="세 마을 지도 / Map of three villages">
+  <defs><pattern id="wv" width="60" height="40" patternUnits="userSpaceOnUse"><rect x="6" y="14" width="18" height="4" fill="#ffffff2e"/><rect x="36" y="32" width="14" height="4" fill="#ffffff22"/></pattern></defs>
+  <rect width="900" height="520" fill="var(--sea)"/><rect width="900" height="520" fill="url(#wv)"/>
+  <path d="M200 340 C 300 300 345 225 455 205 S 625 290 715 350" stroke="#fff" stroke-width="8" stroke-dasharray="8 14" fill="none" opacity=".85"/>
+  <g class="isle plaza" tabindex="${preview?-1:0}" role="button" aria-label="광장 게시판 Plaza board">
+   ${pixIsle(450,452,112,42,"#0d2b7a",'opacity=".35"')}<g class="ring">${pixIsle(450,440,106,38,"#f6e7c4")}</g>
+   <rect x="404" y="384" width="92" height="56" fill="#8a5a2b"/><rect x="410" y="390" width="80" height="44" fill="#fff4c2"/>
+   <rect x="418" y="396" width="24" height="14" fill="#ff7a8a"/><rect x="448" y="398" width="34" height="12" fill="#36d6c8"/><rect x="420" y="415" width="30" height="12" fill="#e9b872"/><rect x="456" y="416" width="26" height="12" fill="#ffcf4a"/>
+   <rect x="424" y="440" width="6" height="12" fill="#8a5a2b"/><rect x="470" y="440" width="6" height="12" fill="#8a5a2b"/>
+   <rect x="374" y="456" width="152" height="34" fill="#fff" stroke="#14203f" stroke-width="3"/><text x="450" y="479" text-anchor="middle" font-family="Do Hyeon" font-size="17" fill="#14203f">광장 게시판 Plaza</text></g>
+  ${isl}</svg></div>`;
+}
+function viewMap(){
+ const all=V.every(v=>done(v.id));
+ const ni=V.findIndex((v,i)=>!done(v.id)&&unlocked(i));
+ const nv=ni>=0?V[ni]:null, needProof=nv&&learned(nv.id);
+ const pend=V.filter(v=>!done(v.id)&&learned(v.id));
+ app.innerHTML=`${mapSvg(false)}<div class="pad"><div class="row" style="justify-content:space-between">
+  <h2 style="font-size:26px">${all?T('모든 마을을 탐험했어요!','You explored every village!'):needProof?T(`${nv.ko} 신청 인증이 남았어요`,`${nv.en}: upload your proof`):T(`${nv.ko}로 가볼까요?`,`Shall we head to ${nv.en}?`)}</h2>
+  ${all?`<button class="btn" id="cert">${T('완료 확인증 보기','See your certificate')}</button>`:`<button class="btn" id="next">${needProof?T('인증하러 가기','Upload proof'):T('출발','Go')}</button>`}</div>
+  ${pend.length?`<p style="margin:10px 0 0;font-size:14px">${T(`인증 대기: ${pend.map(v=>v.ko).join(', ')} — 신청 완료 화면을 올리면 스탬프를 받아요.`,`Waiting for proof: ${pend.map(v=>v.en).join(', ')} — upload your screenshot to get the stamp.`)}</p>`:''}
+  <div style="margin-top:14px">${stampsHtml()}</div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="shOpen">${T('친구 추천하기','Invite friends')}</button></div><div id="shWrap"></div></div>`;
+ $('#shOpen').onclick=()=>{$('#shWrap').innerHTML=shareBox();bindShare();$('#shOpen').remove()};
+ const pzg=app.querySelector('.plaza');pzg.onclick=()=>viewPlaza(viewMap);pzg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();viewPlaza(viewMap)}};
+ app.querySelectorAll('.isle:not(.plaza)').forEach(g=>{const i=+g.dataset.i;const f=()=>unlocked(i)&&viewVillage(i);g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ if(all)$('#cert').onclick=viewCert;else $('#next').onclick=()=>viewVillage(ni);
+}
+function sceneShell(v,inner){return `<div style="background:${v.c};padding:14px clamp(18px,3vw,28px)" class="row"><button class="btn ghost" id="back" style="background:#ffffffcc;color:#14203f;border:0">← ${T('지도','Map')}</button><h2 style="font-size:28px;color:#14203f">${T(v.ko,v.en)}</h2></div><div class="pad">${inner}</div>`}
+function viewVillage(i){
+ const v=V[i]; if(v.id==='v3')return viewLetter(v);
+ if(learned(v.id)&&!done(v.id))return viewProof(i);
+ let s=-1;
+ const draw=()=>{
+  const st=s>=0?v.steps[s]:null, last=s===v.steps.length;
+  let right='';
+  if(st)right=`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;library.kaist.ac.kr</div><ul>${st[2].map((t,k)=>`<li class="${k===st[3]?'hi':''}">${esc(t)}</li>`).join('')}</ul></div>`;
+  const say=last?[v.quiz[0],v.quiz[1]]:(st?[st[0],st[1]]:v.hello);
+  app.innerHTML=sceneShell(v,`<div class="scene"><div><div class="npc">${npcSvg(v.npc)}<div class="bubble">${T(say[0],say[1])}</div></div>
+   ${last?`<div class="quiz">${v.quiz[2].map((o,k)=>`<button class="opt" data-k="${k}">${T(o[0],o[1])}</button>`).join('')}</div><div class="err" id="qm" role="status"></div>`:''}
+   <div class="dots">${[...Array(v.steps.length+1)].map((_,k)=>`<i class="${k<=s?'on':''}"></i>`).join('')}</div>
+   ${last?'':`<div class="row">${s>=0?`<button class="btn ghost" id="prev">${T('이전','Back')}</button>`:''}<button class="btn" id="nx">${s<0?T('배우기 시작','Start learning'):s===v.steps.length-1?T('퀴즈 풀기','Take the quiz'):T(`다음 (${s+1}/${v.steps.length})`,'Next')}</button></div>`}
+   </div><div>${right||(last?`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;stamp card</div><ul><li class="hi">${T('정답을 맞히면 직접 신청하기 단계로!','Answer correctly to try it for real')}</li><li>${T('신청 완료 화면을 올리면 스탬프','Upload your screenshot to earn the stamp')}</li></ul></div>`:`<div class="mock"><div class="bar"><i></i><i></i><i></i></div><ul><li>${T(`${v.ko}에 오신 걸 환영해요`,`Welcome to ${v.en}`)}</li><li>${T('단계마다 화면 예시를 보여줄게요','I’ll show a sample screen for each step')}</li></ul></div>`)}</div></div>`);
+  $('#back').onclick=viewMap;
+  if(!last){$('#nx').onclick=()=>{s++;draw()};if($('#prev'))$('#prev').onclick=()=>{s--;draw()}}
+  else app.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{const o=v.quiz[2][+b.dataset.k];
+   if(o[2]){b.classList.add('right');me.learned={...(me.learned||{}),[v.id]:Date.now()};remember();
+    $('#qm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('정답! 이제 직접 신청해 볼까요?','Correct! Now let’s try it for real.')}</span>`;setTimeout(()=>viewProof(i),1100)}
+   else{b.classList.add('wrong');$('#qm').innerHTML=T('다시 골라 보세요.','Try another answer.')}});
+ };
+ draw();
+}
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);
+ img.onload=()=>{const m=1400,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u})}
+const BOOKS={},BFILE={v1:'books-print.json',v2:'books-ebook.json'};
+async function loadBooks(vid){if(BOOKS[vid]&&BOOKS[vid].length)return BOOKS[vid];
+ if(!local){try{const j=await api({action:'books',kind:vid});if(j.books&&j.books.length){BOOKS[vid]=j.books;return BOOKS[vid]}}catch(_){}}
+ try{const r=await fetch(BFILE[vid]);BOOKS[vid]=await r.json()}catch(_){BOOKS[vid]=[]}return BOOKS[vid]}
+let recKind='all',recCur=null;
+function recBox(v){const who=v.id==='v1'?T('인쇄책 담당 사서 NPC','Print book librarian'):T('교보문고 전자책 담당 사서 NPC','Kyobo e-book librarian');
+ return `<div class="rec"><div class="librarian">${sprite(v.id==='v2'?'lib2':'lib1')}<div><b>${T('뭘 신청할지 모르겠다면?','Not sure what to request?')}</b>
+ <p style="margin:4px 0 8px;font-size:14px">${who} — ${v.id==='v2'?T('교보문고 전자도서 중 도서관에 아직 없는 책 목록에서 한 권 골라 드려요.','I’ll pick a Kyobo e-book the library doesn’t have yet.'):T('도서관에 아직 없는 책 목록에서 한 권 골라 드려요.','I’ll pick a book the library doesn’t have yet.')}</p></div></div>
+ <div class="row" id="rk">${(v.id==='v2'?[]:[['all','전체','All'],['국내','국내','Korean'],['국외','국외','International']]).map(o=>`<button type="button" class="mini" data-k="${o[0]}" aria-pressed="${recKind===o[0]}" style="${recKind===o[0]?'background:var(--ink);color:var(--card)':''}">${o[1]} ${o[2]}</button>`).join('')}
+ <button type="button" class="btn" id="recGo" style="min-height:40px;padding:6px 14px">${T('추천 받기','Recommend a book')}</button></div><div id="recOut"></div></div>`}
+function bookHtml(b,v){return `<div class="book"><h4>${esc(b.t)}</h4><dl>
+ <dt>${T('구분','Type')}</dt><dd>${esc(b.k)}</dd><dt>${T('저자','Author')}</dt><dd>${esc(b.a)}</dd><dt>${T('출판사','Publisher')}</dt><dd>${esc(b.p)}</dd>
+ <dt>${T('출판년도','Year')}</dt><dd>${esc(b.y)}</dd><dt>ISBN</dt><dd><b>${esc(b.i)}</b></dd></dl>
+ <p style="font-size:13px;margin:8px 0">${T('도서관 홈페이지 희망도서 신청에서 ISBN으로 검색하거나, 위 정보를 그대로 입력해 신청하세요.','On the library’s request page, search by ISBN or enter the details above.')}${v.id==='v2'?T(' 교보문고 전자도서관에서 신청해 주세요.',' Please request it in the Kyobo e-book library.'):''}</p>
+ <div class="row"><button type="button" class="mini" id="cpIsbn">${T('ISBN 복사','Copy ISBN')}</button><button type="button" class="mini" id="cpAll">${T('정보 전체 복사','Copy all details')}</button><span id="cpm" style="font-size:13px;color:var(--mute)"></span></div></div>`}
+function bindRec(v){
+ const show=b=>{recCur=b;$('#recOut').innerHTML=bookHtml(b,v);
+  const cp=async t=>{try{await navigator.clipboard.writeText(t);$('#cpm').innerHTML=T('복사했어요','Copied')}catch(_){$('#cpm').textContent=t}};
+  $('#cpIsbn').onclick=()=>cp(b.i);
+  $('#cpAll').onclick=()=>cp(`${b.t} / ${b.a} / ${b.p} / ${b.y} / ISBN ${b.i}`);};
+ app.querySelectorAll('#rk [data-k]').forEach(x=>x.onclick=()=>{recKind=x.dataset.k;app.querySelectorAll('#rk [data-k]').forEach(y=>{const on=y.dataset.k===recKind;y.setAttribute('aria-pressed',on);y.style.cssText=on?'background:var(--ink);color:var(--card)':''})});
+ $('#recGo').onclick=async()=>{const all=await loadBooks(v.id);const L=(v.id==='v2'||recKind==='all')?all:all.filter(b=>b.k===recKind);
+  if(!L.length){$('#recOut').innerHTML=`<p class="err">${T('목록을 불러오지 못했어요.','Could not load the list.')}</p>`;return}
+  const a=new Uint32Array(1);crypto.getRandomValues(a);show(L[a[0]%L.length])};
+}
+function viewProof(i){
+ const v=V[i],p=v.proof;let data=null;
+ app.innerHTML=sceneShell(v,`<div class="scene"><div><div class="npc">${npcSvg(v.npc)}<div class="bubble">${T(p[0],p[1])}</div></div>
+  <div class="row" style="margin:16px 0"><a class="btn" style="background:var(--gold);color:#14203f;text-decoration:none" href="https://library.kaist.ac.kr" target="_blank" rel="noopener">${T('KAIST 도서관 바로가기 ↗','Go to KAIST Library ↗')}</a><span style="font-size:13px;color:var(--mute)">library.kaist.ac.kr</span></div>
+  ${recBox(v)}
+  <label class="f">${T('신청 완료 화면 캡처','Screenshot of the completed request')}<input type="file" id="pf" accept="image/*"></label>
+  <img id="pv" alt="" style="display:none;max-width:100%;max-height:260px;margin-top:12px;border-radius:12px;border:2px solid var(--line)">
+  <div class="err" id="pm" role="status"></div>
+  <div class="row"><button class="btn" id="up" disabled>${T('인증하고 스탬프 받기','Submit and get the stamp')}</button><button class="btn ghost" id="again">${T('방법 다시 보기','Review the steps')}</button></div>
+  <p style="font-size:13px;color:var(--mute)">${T('지금 신청하기 어렵다면 지도로 돌아갔다가 나중에 올려도 돼요. 다음 마을은 이미 열려 있어요.','Not now? Go back to the map and upload later. The next village is already open.')}</p>
+  </div><div><div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;${T('이런 화면을 캡처하세요','Capture a screen like this')}</div><ul>${p[2].map((t,k)=>`<li class="${k===p[3]?'hi':''}">${esc(t)}</li>`).join('')}</ul></div></div></div>`);
+ $('#back').onclick=viewMap;bindRec(v);
+ $('#again').onclick=()=>{const L={...(me.learned||{})};delete L[v.id];const keep=me.learned;me.learned=L;viewVillage(i);me.learned=keep};
+ $('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#pm').innerHTML='';
+  try{data=await shrink(f);const pv=$('#pv');pv.src=data;pv.style.display='block';$('#up').disabled=false}
+  catch(_){$('#pm').innerHTML=T('이미지를 읽지 못했어요. 다른 파일을 골라 주세요.','Could not read that image. Try another file.')}};
+ $('#up').onclick=async()=>{if(!data)return;const b=$('#up');b.disabled=true;$('#pm').innerHTML=T('올리는 중…','Uploading…');
+  try{if(!local)await api({action:'proof',idNo:me.idNo,phone:me.phone,village:v.id,image:data});
+   me.stamps={...me.stamps,[v.id]:Date.now()};await save();
+   $('#pm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('인증 완료! 스탬프를 받았어요.','Verified! You earned a stamp.')}</span>`;setTimeout(viewMap,1100)}
+  catch(_){b.disabled=false;$('#pm').innerHTML=T('올리지 못했어요. 잠시 후 다시 눌러 주세요.','Upload failed. Please try again.')}};
+}
+let wallDocs=[];
+let LETTER_PH='예: 연구실 생활이 힘들 땐 4층 소설 서가로 도망치세요 / e.g. When lab life gets hard, escape to the novels on the 4th floor';
+let myLikes=new Set(),counts={};
+const likeCount=d=>(d.likes||0);
+const myLetterId=()=>myKey;
+function noteHtml(d,k){const mine=d.id&&d.id===myLetterId(),on=myLikes.has(d.id),can=me&&d.id&&!mine&&!on;
+ return `<div class="note" style="--r:${(k%3-1)*1.2}deg">${esc(d.text)}<small>— ${esc(d.nickname)}</small>
+ <button class="heart ${on?'on':''}" ${d.id?`data-like="${esc(d.id)}"`:''} ${can?'':'disabled'} title="${mine?'내 편지 / My letter':!me?'등록 후 누를 수 있어요 / Register to like':on?'좋아요 완료 / Liked':'좋아요 / Like'}" aria-label="좋아요 Like">♥ ${likeCount(d)}</button></div>`}
+function wallHtml(){if(!wallDocs.length)return `<p style="color:var(--mute)">${T('아직 편지가 없어요. 첫 편지를 남겨 주세요!','No letters yet. Be the first!')}</p>`;
+ return `<div class="wall">${wallDocs.slice(0,30).map(noteHtml).join('')}</div>`}
+function redrawWalls(){const w=$('#wall');if(w)w.innerHTML=wallHtml();drawPlaza()}
+const PRIZE=()=>`<div class="prize"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="flex:none"><rect x="4" y="12" width="22" height="15" rx="2" fill="#ff7a8a"/><rect x="2" y="8" width="26" height="6" rx="2" fill="#d94b5e"/><rect x="13" y="8" width="4" height="19" fill="#ffcf4a"/><path d="M15 8 C 9 1 4 6 9 8 M15 8 C 21 1 26 6 21 8" stroke="#d94b5e" stroke-width="2.5" fill="none"/></svg><div>${T('세 마을을 모두 완료하면 경품 응모! 이북리더기 7대 — 좋아요 1위 편지 1명 + 친구 추천왕 1명 + 추첨 5명','Finish all three villages to enter! 7 e-readers — most-liked letter 1, top referrer 1, 5 drawn')}</div></div>`;
+let pzRole='all',pzShow=60,pzBack=null,pzSort='new';
+function plazaList(){const L=[...wallDocs];return pzSort==='like'?L.sort((a,b)=>likeCount(b)-likeCount(a)):L}
+function plazaBody(){const L=plazaList();
+ if(!L.length)return `<p style="color:var(--mute)">${T('아직 편지가 없어요.','No letters yet.')}</p>`;
+ return `<div class="wall">${L.slice(0,pzShow).map(noteHtml).join('')}</div>
+  ${L.length>pzShow?`<div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="more">${T(`더 보기 (${L.length-pzShow}개 남음)`,`Show more (${L.length-pzShow} left)`)}</button></div>`:''}`}
+function drawPlaza(){const box=$('#pzbox');if(!box)return;
+ $('#pzn').innerHTML=T(`편지 ${wallDocs.length.toLocaleString()}통`,`${wallDocs.length.toLocaleString()} letters`);
+ box.innerHTML=plazaBody();const m=$('#more');if(m)m.onclick=()=>{pzShow+=60;drawPlaza()}}
+function viewPlaza(back){pzBack=back||viewMap;pzShow=60;
+ app.innerHTML=`<div style="background:var(--gold);padding:14px clamp(18px,3vw,28px)" class="row"><button class="btn ghost" id="back" style="background:#ffffffcc;color:#14203f;border:0">← ${T('돌아가기','Back')}</button><h2 style="font-size:28px;color:#14203f">${T('광장 게시판','Plaza board')}</h2><span id="pzn" style="margin-left:auto;color:#14203f;font-weight:700;font-size:14px"></span></div>
+  <div class="pad"><p style="margin-top:0">${T('KAIST 구성원들이 남긴 한 줄 편지예요. 마음에 드는 편지에 좋아요를 눌러 주세요.','One-line letters from the KAIST community. Like your favourites.')}</p>${PRIZE()}
+  <div class="row" id="sort" style="margin-bottom:8px">${[['new','최신순','Newest'],['like','좋아요순','Most liked']].map(o=>`<button class="mini" data-s="${o[0]}" aria-pressed="${pzSort===o[0]}" style="${pzSort===o[0]?'background:var(--ink);color:var(--card)':''}">${o[1]} ${o[2]}</button>`).join('')}</div>
+  <div id="pzbox"></div></div>`;
+ $('#back').onclick=()=>pzBack();
+ app.querySelectorAll('#sort [data-s]').forEach(b=>b.onclick=()=>{pzSort=b.dataset.s;viewPlaza(pzBack)});
+ drawPlaza();loadWall();
+}
+async function doLike(id){if(!me||myLikes.has(id)||id===myKey)return;
+ myLikes.add(id);const d=wallDocs.find(x=>x.id===id);if(d)d.likes=(d.likes||0)+1;redrawWalls();
+ if(!local){try{await api({action:'like',idNo:me.idNo,phone:me.phone,key:id})}catch(_){}}}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-like]');if(b&&!b.disabled)doLike(b.dataset.like)});
+function viewLetter(v){
+ const mine=me.letter||'';
+ app.innerHTML=sceneShell(v,`<div class="npc">${npcSvg('letter')}<div class="bubble">${T(v.hello[0],v.hello[1])}</div></div>
+  <form id="lf" style="display:grid;gap:10px;margin-top:18px;max-width:640px">
+   <label class="f">${T('한 줄 편지 (80자 이내)','One-line letter (up to 80 characters)')}<textarea id="lt" rows="2" maxlength="80" placeholder="${esc(LETTER_PH)}">${esc(mine)}</textarea></label>
+   <div class="err" id="le" role="status"></div>
+   <div class="row"><button class="btn" type="submit">${T(mine?'편지 고치기':'편지 부치기',mine?'Update letter':'Send letter')}</button></div></form>
+  <div class="row" style="justify-content:space-between;margin-top:26px"><h3 style="font-size:22px">${T('최근 편지','Latest letters')}</h3><button class="btn ghost" id="toPz">${T('광장 게시판 전체 보기','See the whole Plaza board')}</button></div><div id="wall">${wallHtml()}</div>`);
+ $('#toPz').onclick=()=>viewPlaza(()=>viewVillage(2));
+ $('#back').onclick=viewMap;
+ loadWall();
+ $('#lf').onsubmit=async e=>{e.preventDefault();const t=$('#lt').value.trim();
+  if(t.length<2){$('#le').innerHTML=T('한 줄을 적어 주세요.','Please write a line.');return}
+  me.letter=t;me.stamps={...me.stamps,v3:me.stamps.v3||Date.now()};await save();
+  {const old=wallDocs.find(d=>d.id&&d.id===myKey);wallDocs=[{id:myKey,nickname:me.nickname,text:t,likes:old?old.likes:0},...wallDocs.filter(d=>d.nickname!==me.nickname&&!(d.id&&d.id===myKey))];}
+  V.every(x=>done(x.id))?viewCert():viewMap();};
+}
+let SHARE_URL=(location.origin+location.pathname);
+let SHARE_KO='[KAIST 도서관 마을 탐험] 세 마을을 돌고 이북리더기 경품에 응모해요! 등록할 때 추천인 칸에 {학번} 를 적어 주세요.';
+let SHARE_EN='[KAIST Library Village] Explore three villages and enter the e-reader draw! Enter {학번} as your referrer when you register.';
+function shareText(){const id=me?me.idNo:'',f=x=>x.split('{학번}').join(id).split('{링크}').join(SHARE_URL);
+ const body=[SHARE_KO,SHARE_EN].filter(Boolean).map(f).join('\n');return (SHARE_KO+SHARE_EN).includes('{링크}')?body:body+'\n'+SHARE_URL}
+function shareBox(){return `<div class="prize" style="display:block"><b>${T('친구에게 공유하기','Share with friends')}</b>
+ <p style="margin:6px 0 10px">${T(`친구가 등록할 때 추천인 칸에 내 학번/사번(${esc(me?me.idNo:'')})을 적으면, 추천을 가장 많이 받은 1명에게 이북리더기를 드려요. 아래 문구에는 내 학번/사번이 들어가니 믿을 수 있는 친구에게만 보내 주세요.`,`When friends enter your ID (${esc(me?me.idNo:'')}) as their referrer, the top referrer wins an e-reader. The message below includes your ID, so share it only with friends you trust.`)}</p>
+ <textarea id="shareT" rows="4" readonly style="font-size:14px">${esc(shareText())}</textarea>
+ <div class="row" style="margin-top:8px"><button class="btn" id="shareC">${T('문구와 링크 복사','Copy message and link')}</button><span id="shareM" style="font-size:13px;color:var(--mute)"></span></div></div>`}
+function bindShare(){const b=$('#shareC');if(!b)return;b.onclick=async()=>{const t=shareText();
+ try{if(navigator.share&&true){await navigator.share({text:t});return}}catch(_){}
+ try{await navigator.clipboard.writeText(t);$('#shareM').innerHTML=T('복사했어요! 카톡이나 메신저에 붙여 넣으세요.','Copied! Paste it into your messenger.')}catch(_){const a=$('#shareT');a.focus();a.select();$('#shareM').innerHTML=T('위 문구를 길게 눌러 복사해 주세요.','Select and copy the text above.')}}}
+function viewCert(){
+ app.innerHTML=`<div class="cert"><svg viewBox="0 0 120 120" width="120" height="120" class="pop" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="var(--gold)"/><circle cx="60" cy="60" r="42" fill="none" stroke="#14203f" stroke-width="4" stroke-dasharray="6 6"/><path d="M38 62 l14 14 l30 -32" stroke="#14203f" stroke-width="9" fill="none" stroke-linecap="round"/></svg>
+  <h2>${T(`${esc(me.nickname)}님, 탐험 완료!`,`${esc(me.nickname)}, tutorial complete!`)}</h2>
+  <p>${T('세 마을을 모두 완료해서 경품에 응모됐어요! 이제 인쇄도서와 전자도서를 직접 신청할 수 있어요.','All three villages done — you’re entered into the prize draw! You can now request print books and e-books yourself.')}</p>
+  <div style="display:flex;justify-content:center;margin:18px 0">${stampsHtml()}</div><div style="max-width:560px;margin:0 auto 14px;text-align:left">${PRIZE()}${shareBox()}</div>
+  <div class="row" style="justify-content:center"><button class="btn ghost" id="bm">${T('지도로 돌아가기','Back to map')}</button><button class="btn ghost" id="np">${T('다른 사람으로 시작','New explorer')}</button></div></div>`;
+ $('#bm').onclick=viewMap;bindShare();
+ $('#np').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){}me=null;wallDocs=[];myLikes=new Set();myKey='';setWho();viewStart()};
+}
+async function loadWall(){
+ if(local)return;
+ try{const j=await api({action:'letters',idNo:me?me.idNo:'',phone:me?me.phone:''});wallDocs=j.letters;myLikes=new Set(j.mine||[]);myKey=j.myKey||'';redrawWalls()}catch(_){}
+}
+async function loadGuide(){if(local)return;try{const j=await api({action:'guide'});const g=j.guide||{};
+ for(const k of ['v1','v2']){const L=(g[k]||[]).filter(x=>x.ko);if(L.length){const v=V.find(x=>x.id===k);v.steps=L.map(x=>[x.ko,x.en||'',x.shots.length?x.shots:[' '],x.hi||0])}}
+ const t=j.texts||{},g2=k=>t[k]&&t[k].ko?t[k]:null;
+ for(const v of V){const id=v.id,h=g2(id+'.hello');if(h)v.hello=[h.ko,h.en||''];
+  if(v.proof){const pr=g2(id+'.proof');if(pr){v.proof[0]=pr.ko;v.proof[1]=pr.en||''}
+   const sh=[1,2,3].map(n=>g2(id+'.proof.shot'+n)).filter(Boolean).map(x=>x.ko);if(sh.length){v.proof[2]=sh;const hi=parseInt((g2(id+'.proof.hi')||{}).ko,10);v.proof[3]=Math.max(0,Math.min(sh.length-1,(hi||1)-1))}}
+  if(v.quiz){const q=g2(id+'.quiz.q'),r=g2(id+'.quiz.right');if(q){v.quiz[0]=q.ko;v.quiz[1]=q.en||''}
+   if(r){const opts=[[r.ko,r.en||'',1]];for(const w of ['wrong1','wrong2','wrong3']){const x=g2(id+'.quiz.'+w);if(x)opts.push([x.ko,x.en||'',0])}v.quiz[2]=opts}}}
+ const ph=g2('v3.placeholder');if(ph)LETTER_PH=ph.en?ph.ko+' / '+ph.en:ph.ko;
+ const su=g2('share.url');if(su&&/^https:\/\//.test(su.ko.trim()))SHARE_URL=su.ko.trim();
+ const sm=g2('share.msg');if(sm){SHARE_KO=sm.ko;SHARE_EN=sm.en||''}
+ }catch(_){}}
+function boot(){
+ loadGuide();
+ if(local)banner('미리보기 모드: 저장 주소(API_URL)가 아직 설정되지 않아 기록이 저장되지 않아요.','Preview mode: progress is not saved yet.');
+ try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.idNo){me={stamps:{},...v};setWho();viewMap();return}}catch(_){}
+ viewStart();
+}
+boot();
+}
+</script>
+</body>
+</html>
