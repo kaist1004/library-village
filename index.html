@@ -140,7 +140,7 @@ const V=[
    ['‘희망도서 신청’ 메뉴를 눌러요.','Click the “Request a Book” menu.',['내 서재 / My Library','희망도서 신청 / Request a Book','대출 현황'],1],
    ['서명, 저자, 출판사를 입력하고 신청 버튼을 눌러요.','Enter the title, author and publisher, then press Submit.',['서명 / Title','저자 / Author · 출판사 / Publisher','신청 / Submit'],2],
    ['신청 현황에서 진행 상태를 볼 수 있어요. 책이 들어오면 알림이 가고, 바로 빌릴 수 있어요.','Check the status in your request list. You’ll get a notice when it arrives, ready to borrow.',['신청 현황 / My Requests','처리중 → 입수 완료 / Processing → Arrived','대출 가능 알림 / Ready to borrow'],2]],
-  proof:['이제 직접 해 볼 차례예요! 아래 버튼으로 KAIST 도서관에 가서 읽고 싶은 인쇄책을 신청하고, 신청 완료 화면을 캡처해서 올려 주세요. 인증하면 스탬프를 받고, 세 마을을 모두 완료하면 경품에 응모돼요!','Your turn! Use the button below to visit the KAIST Library, request a print book, and upload a screenshot of the completed request. You’ll get a stamp, and finishing all three villages enters you into the prize draw!',['희망도서 신청 / Request a Book','신청이 완료되었습니다 / Request submitted','신청 현황 / My Requests'],1],
+  proof:['스탬프를 받았어요! 이제 직접 해 볼 차례예요. 아래 버튼으로 KAIST 도서관에 가서 읽고 싶은 인쇄책을 희망도서로 신청하고, 신청 완료 화면을 올려 주세요. 신청 인증은 선택이에요. 하지 않아도 종이마을·전자마을 튜토리얼과 한 줄 편지까지 마치면 경품에 응모돼요.','You got the stamp! Now try it for real: request a print book on the KAIST Library website and upload a screenshot of the completed request. This step is optional — finishing both tutorials and a one-line letter is enough to enter the prize draw.',['희망도서 신청 / Request a Book','신청이 완료되었습니다 / Request submitted','신청 현황 / My Requests'],1],
   quiz:['찾는 인쇄책이 도서관에 없다면?','The print book you want isn’t in the library. What do you do?',
    [['희망도서로 신청한다','Request it as a wish book',1],['다른 학교 도서관만 찾아본다','Only look at other libraries',0],['포기한다','Give up',0]]]},
  {id:'v2',ko:'전자마을',en:'E-Village',c:'var(--e)',cd:'var(--eD)',npc:'e',
@@ -151,18 +151,26 @@ const V=[
    ['없는 책이면 ‘희망도서 신청’을 눌러 신청해요.','If it isn’t there, press “Request” to ask for it.',['검색 결과 없음 / No results','희망도서 신청 / Request','신청 내역'],1],
    ['책이 들어오면 앱(예: 교보eBook)에서 대출해서 읽어요.','When it’s added, borrow it and read it in the app (e.g. Kyobo eBook).',['앱 설치 / Install app','대출 / Borrow','바로 읽기 / Read now'],1],
    ['대출 기간이 끝나면 자동으로 반납돼요. 도서관에 오지 않아도 돼요.','It returns itself when the loan ends. No trip to the library needed.',['대출 기간 / Loan period','자동 반납 / Auto return','다음 책 빌리기'],1]],
-  proof:['이제 직접 해 볼 차례예요! 아래 버튼으로 KAIST 도서관에 가서 교보문고 전자도서관에서 전자책을 신청하고, 신청 완료 화면을 캡처해서 올려 주세요. 인증하면 스탬프를 받고, 세 마을을 모두 완료하면 경품에 응모돼요!','Your turn! Use the button below to visit the KAIST Library, request an e-book in the Kyobo e-book library, and upload a screenshot of the completed request. You’ll get a stamp, and finishing all three villages enters you into the prize draw!',['교보문고 전자도서관 / Kyobo eBook Library','희망도서 신청 완료 / Request submitted','신청 내역 / My Requests'],1],
+  proof:['스탬프를 받았어요! 이제 직접 해 볼 차례예요. 아래 버튼으로 KAIST 도서관에 가서 교보문고 전자도서관에서 전자책을 희망도서로 신청하고, 신청 완료 화면을 올려 주세요. 신청 인증은 선택이에요. 하지 않아도 종이마을·전자마을 튜토리얼과 한 줄 편지까지 마치면 경품에 응모돼요.','You got the stamp! Now try it for real: request an e-book in the Kyobo e-book library and upload a screenshot of the completed request. This step is optional — finishing both tutorials and a one-line letter is enough to enter the prize draw.',['교보문고 전자도서관 / Kyobo eBook Library','희망도서 신청 완료 / Request submitted','신청 내역 / My Requests'],1],
   quiz:['전자도서를 다 읽으면 반납하러 도서관에 가야 할까?','Do you need to visit the library to return an e-book?',
    [['아니요, 기간이 끝나면 자동 반납돼요','No, it returns automatically',1],['네, 데스크에 가야 해요','Yes, at the front desk',0],['반납하지 않아도 계속 내 것이에요','No, I keep it forever',0]]]},
  {id:'v3',ko:'편지마을',en:'Letter Village',c:'var(--letter)',cd:'var(--letterD)',npc:'letter',
   hello:['마지막 마을이에요! 저는 우체통 포스티예요. 후배나 미래의 나에게 한 줄 편지를 남겨 주세요.','Last stop! I’m Posty the mailbox. Leave a one-line letter to a junior or your future self.']}
 ];
 /* ▼ 구글 Apps Script 웹 앱 주소를 따옴표 안에 붙여 넣으세요 / Paste the Apps Script web app URL here */
-const API_URL='https://script.google.com/macros/s/AKfycbw3w2e3fsg1zZWEi2EgYz22DFbR9sK35PY98satERX5d1TreG2-yVGEMiYGtXQqlLBdVQ/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbybfOyGQTnOWRH2wkcmMHpOgqngfUjufAM5VDPiGw756HPCvn9QXSKD-CpnN7HpcA53/exec';
 let me=null,local=!API_URL,myKey='';
 const KEY='kaist-lib-village';
 const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}};
-async function api(body){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
+async function api(body,tries){tries=tries||3;let last;
+ for(let n=0;n<tries;n++){
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();
+   if(j.ok)return j;
+   const e=String(j.error||'fail');last=new Error(e);
+   if(!(e==='busy'||/lock|timed out|too many|Service invoked|try again|unavailable/i.test(e)))throw last;}
+  catch(x){last=x;if(x&&x.message&&!/busy|fetch|network|Failed|lock|timed out|too many|Service invoked|try again|unavailable|JSON/i.test(x.message))throw x}
+  await new Promise(res=>setTimeout(res,1200+Math.random()*1500*(n+1)))}
+ throw last||new Error('fail')}
 const app=$('#app');
 
 const PAL={k:'#1a1a2e',w:'#ffffff',s:'#f5c9a0',S:'#d99c74',p:'#ff9aa8',h:'#4a2c1a',H:'#2b1a10',b:'#e9b872',B:'#b9813a',o:'#8a5a2b',e:'#36d6c8',E:'#139d93',t:'#14203f',r:'#ff7a8a',R:'#d94b5e',y:'#ffcf4a',g:'#3f9d6a',G:'#2a6e4a',v:'#7a5cd6',V:'#5a3fb0',n:'#9aa7c7'};
@@ -322,9 +330,9 @@ function viewMap(){
  if(all)$('#cert').onclick=viewCert;else $('#next').onclick=()=>viewVillage(ni);
 }
 function sceneShell(v,inner){return `<div style="background:${v.c};padding:14px clamp(18px,3vw,28px)" class="row"><button class="btn ghost" id="back" style="background:#ffffffcc;color:#14203f;border:0">← ${T('지도','Map')}</button><h2 style="font-size:28px;color:#14203f">${T(v.ko,v.en)}</h2></div><div class="pad">${inner}</div>`}
-function viewVillage(i){
+function viewVillage(i,review){
  const v=V[i]; if(v.id==='v3')return viewLetter(v);
- if(learned(v.id)&&!done(v.id))return viewProof(i);
+ if(done(v.id)&&!review)return viewProof(i);
  let s=-1;
  const draw=()=>{
   const st=s>=0?v.steps[s]:null, last=s===v.steps.length;
@@ -335,19 +343,19 @@ function viewVillage(i){
    ${last?`<div class="quiz">${v.quiz[2].map((o,k)=>`<button class="opt" data-k="${k}">${T(o[0],o[1])}</button>`).join('')}</div><div class="err" id="qm" role="status"></div>`:''}
    <div class="dots">${[...Array(v.steps.length+1)].map((_,k)=>`<i class="${k<=s?'on':''}"></i>`).join('')}</div>
    ${last?'':`<div class="row">${s>=0?`<button class="btn ghost" id="prev">${T('이전','Back')}</button>`:''}<button class="btn" id="nx">${s<0?T('배우기 시작','Start learning'):s===v.steps.length-1?T('퀴즈 풀기','Take the quiz'):T(`다음 (${s+1}/${v.steps.length})`,'Next')}</button></div>`}
-   </div><div>${right||(last?`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;stamp card</div><ul><li class="hi">${T('정답을 맞히면 직접 신청하기 단계로!','Answer correctly to try it for real')}</li><li>${T('신청 완료 화면을 올리면 스탬프','Upload your screenshot to earn the stamp')}</li></ul></div>`:`<div class="mock"><div class="bar"><i></i><i></i><i></i></div><ul><li>${T(`${v.ko}에 오신 걸 환영해요`,`Welcome to ${v.en}`)}</li><li>${T('단계마다 화면 예시를 보여줄게요','I’ll show a sample screen for each step')}</li></ul></div>`)}</div></div>`);
+   </div><div>${right||(last?`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;stamp card</div><ul><li class="hi">${T('정답을 맞히면 스탬프!','Answer correctly to get the stamp!')}</li><li>${T('희망도서 직접 신청·인증은 선택','Requesting a book yourself is optional')}</li></ul></div>`:`<div class="mock"><div class="bar"><i></i><i></i><i></i></div><ul><li>${T(`${v.ko}에 오신 걸 환영해요`,`Welcome to ${v.en}`)}</li><li>${T('단계마다 화면 예시를 보여줄게요','I’ll show a sample screen for each step')}</li></ul></div>`)}</div></div>`);
   $('#back').onclick=viewMap;
   if(!last){$('#nx').onclick=()=>{s++;draw()};if($('#prev'))$('#prev').onclick=()=>{s--;draw()}}
   else app.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{const o=v.quiz[2][+b.dataset.k];
-   if(o[2]){b.classList.add('right');me.learned={...(me.learned||{}),[v.id]:Date.now()};remember();
-    $('#qm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('정답! 이제 직접 신청해 볼까요?','Correct! Now let’s try it for real.')}</span>`;setTimeout(()=>viewProof(i),1100)}
+   if(o[2]){b.classList.add('right');me.learned={...(me.learned||{}),[v.id]:Date.now()};me.stamps={...me.stamps,[v.id]:me.stamps[v.id]||Date.now()};await save();
+    $('#qm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('정답! 스탬프를 받았어요.','Correct! You got the stamp.')}</span>`;setTimeout(()=>viewProof(i),1100)}
    else{b.classList.add('wrong');$('#qm').innerHTML=T('다시 골라 보세요.','Try another answer.')}});
  };
  draw();
 }
 function shrink(file){return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);
- img.onload=()=>{const m=1400,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u})}
+ img.onload=()=>{const m=1000,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u})}
 const BOOKS={},BFILE={v1:'books-print.json',v2:'books-ebook.json'};
 async function loadBooks(vid){if(BOOKS[vid]&&BOOKS[vid].length)return BOOKS[vid];
  if(!local){try{const j=await api({action:'books',kind:vid});if(j.books&&j.books.length){BOOKS[vid]=j.books;return BOOKS[vid]}}catch(_){}}
@@ -378,21 +386,22 @@ function viewProof(i){
  app.innerHTML=sceneShell(v,`<div class="scene"><div><div class="npc">${npcSvg(v.npc)}<div class="bubble">${T(p[0],p[1])}</div></div>
   <div class="row" style="margin:16px 0"><a class="btn" style="background:var(--gold);color:#14203f;text-decoration:none" href="https://library.kaist.ac.kr" target="_blank" rel="noopener">${T('KAIST 도서관 바로가기 ↗','Go to KAIST Library ↗')}</a><span style="font-size:13px;color:var(--mute)">library.kaist.ac.kr</span></div>
   ${recBox(v)}
-  <label class="f">${T('신청 완료 화면 캡처','Screenshot of the completed request')}<input type="file" id="pf" accept="image/*"></label>
+  ${(me.proofs||{})[v.id]?`<p class="prize" style="display:block">${T('신청 인증을 이미 올렸어요. 고마워요! 다시 올려도 돼요.','You already uploaded your proof. Thank you! You can upload again.')}</p>`:''}
+  <label class="f">${T('신청 완료 화면 캡처 (선택)','Screenshot of the completed request (optional)')}<input type="file" id="pf" accept="image/*"></label>
   <img id="pv" alt="" style="display:none;max-width:100%;max-height:260px;margin-top:12px;border-radius:12px;border:2px solid var(--line)">
   <div class="err" id="pm" role="status"></div>
-  <div class="row"><button class="btn" id="up" disabled>${T('인증하고 스탬프 받기','Submit and get the stamp')}</button><button class="btn ghost" id="again">${T('방법 다시 보기','Review the steps')}</button></div>
-  <p style="font-size:13px;color:var(--mute)">${T('지금 신청하기 어렵다면 지도로 돌아갔다가 나중에 올려도 돼요. 다음 마을은 이미 열려 있어요.','Not now? Go back to the map and upload later. The next village is already open.')}</p>
+  <div class="row"><button class="btn" id="up" disabled>${T('신청 인증 올리기','Upload proof')}</button><button class="btn ghost" id="skip">${T('건너뛰고 지도로','Skip to the map')}</button><button class="btn ghost" id="again">${T('방법 다시 보기','Review the steps')}</button></div>
+  <p style="font-size:13px;color:var(--mute)">${T('신청 인증은 선택이에요. 나중에 이 마을에 다시 들어와서 올려도 돼요.','Proof is optional. You can come back to this village and upload it later.')}</p>
   </div><div><div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;${T('이런 화면을 캡처하세요','Capture a screen like this')}</div><ul>${p[2].map((t,k)=>`<li class="${k===p[3]?'hi':''}">${esc(t)}</li>`).join('')}</ul></div></div></div>`);
  $('#back').onclick=viewMap;bindRec(v);
- $('#again').onclick=()=>{const L={...(me.learned||{})};delete L[v.id];const keep=me.learned;me.learned=L;viewVillage(i);me.learned=keep};
+ $('#again').onclick=()=>viewVillage(i,true);$('#skip').onclick=viewMap;
  $('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#pm').innerHTML='';
   try{data=await shrink(f);const pv=$('#pv');pv.src=data;pv.style.display='block';$('#up').disabled=false}
   catch(_){$('#pm').innerHTML=T('이미지를 읽지 못했어요. 다른 파일을 골라 주세요.','Could not read that image. Try another file.')}};
  $('#up').onclick=async()=>{if(!data)return;const b=$('#up');b.disabled=true;$('#pm').innerHTML=T('올리는 중…','Uploading…');
   try{if(!local)await api({action:'proof',idNo:me.idNo,phone:me.phone,village:v.id,image:data});
-   me.stamps={...me.stamps,[v.id]:Date.now()};await save();
-   $('#pm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('인증 완료! 스탬프를 받았어요.','Verified! You earned a stamp.')}</span>`;setTimeout(viewMap,1100)}
+   me.proofs={...(me.proofs||{}),[v.id]:1};me.stamps={...me.stamps,[v.id]:me.stamps[v.id]||Date.now()};await save();
+   $('#pm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('인증 완료! 신청해 줘서 고마워요.','Uploaded! Thanks for requesting a book.')}</span>`;setTimeout(viewMap,1100)}
   catch(_){b.disabled=false;$('#pm').innerHTML=T('올리지 못했어요. 잠시 후 다시 눌러 주세요.','Upload failed. Please try again.')}};
 }
 let wallDocs=[];
@@ -406,7 +415,7 @@ function noteHtml(d,k){const mine=d.id&&d.id===myLetterId(),on=myLikes.has(d.id)
 function wallHtml(){if(!wallDocs.length)return `<p style="color:var(--mute)">${T('아직 편지가 없어요. 첫 편지를 남겨 주세요!','No letters yet. Be the first!')}</p>`;
  return `<div class="wall">${wallDocs.slice(0,30).map(noteHtml).join('')}</div>`}
 function redrawWalls(){const w=$('#wall');if(w)w.innerHTML=wallHtml();drawPlaza()}
-const PRIZE=()=>`<div class="prize"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="flex:none"><rect x="4" y="12" width="22" height="15" rx="2" fill="#ff7a8a"/><rect x="2" y="8" width="26" height="6" rx="2" fill="#d94b5e"/><rect x="13" y="8" width="4" height="19" fill="#ffcf4a"/><path d="M15 8 C 9 1 4 6 9 8 M15 8 C 21 1 26 6 21 8" stroke="#d94b5e" stroke-width="2.5" fill="none"/></svg><div>${T('세 마을을 모두 완료하면 경품 응모! 이북리더기 7대 — 좋아요 1위 편지 1명 + 친구 추천왕 1명 + 추첨 5명','Finish all three villages to enter! 7 e-readers — most-liked letter 1, top referrer 1, 5 drawn')}</div></div>`;
+const PRIZE=()=>`<div class="prize"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="flex:none"><rect x="4" y="12" width="22" height="15" rx="2" fill="#ff7a8a"/><rect x="2" y="8" width="26" height="6" rx="2" fill="#d94b5e"/><rect x="13" y="8" width="4" height="19" fill="#ffcf4a"/><path d="M15 8 C 9 1 4 6 9 8 M15 8 C 21 1 26 6 21 8" stroke="#d94b5e" stroke-width="2.5" fill="none"/></svg><div>${T('종이마을·전자마을 튜토리얼과 한 줄 편지까지 세 마을을 완료하면 경품 응모! 이북리더기 7대 — 좋아요 1위 편지 1명 + 친구 추천왕 1명 + 추첨 5명','Finish both tutorials and a one-line letter to enter! 7 e-readers — most-liked letter 1, top referrer 1, 5 drawn')}</div></div>`;
 let pzRole='all',pzShow=60,pzBack=null,pzSort='new';
 function plazaList(){const L=[...wallDocs];return pzSort==='like'?L.sort((a,b)=>likeCount(b)-likeCount(a)):L}
 function plazaBody(){const L=plazaList();
