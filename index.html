@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>도서관 마을 탐험</title>
+<title>KAIST 도서관 전자마을 탐험</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --sea:light-dark(#2459d6,#13214f);--sea2:light-dark(#2f6cf0,#1b2d6b);
 --bg:light-dark(#eaf1ff,#0b1330);--card:light-dark(#ffffff,#141d42);--ink:light-dark(#14203f,#eef2ff);--mute:light-dark(#5a6789,#a7b2d6);
---line:light-dark(#d5def4,#2a3768);--paper:#e9b872;--paperD:#b9813a;--e:#36d6c8;--eD:#139d93;--letter:#ff7a8a;--letterD:#d94b5e;--gold:#ffcf4a}
+--line:light-dark(#d5def4,#2a3768);--paper:#e9b872;--paperD:#b9813a;--e:#36d6c8;--eD:#139d93;--letter:#ff7a8a;--letterD:#d94b5e;--audio:#b49cff;--audioD:#7a5cd6;--wave:#6fb8ff;--waveD:#1f6fd1;--gold:#ffcf4a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -87,6 +87,8 @@ td.n{white-space:nowrap}
 .mini{white-space:nowrap;font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:34px}
 .hide{display:none!important}
 @media(max-width:700px){.scene{grid-template-columns:1fr}.npc svg{width:68px;height:68px}}
+.lbl{transform-box:fill-box;transform-origin:50% 0}
+@media(max-width:600px){.lbl{transform:scale(1.5)}.lbl .en2{display:none}.lbl .ko{transform:translateY(8px)}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.6);opacity:0}}}
 /* PIXEL THEME — retro arcade: hard edges, stepped shadows, dot fonts */
 :root{--px:'DotGothic16','Do Hyeon','Noto Sans KR',monospace}
@@ -118,7 +120,7 @@ h1,h2,h3,.jua{font-family:var(--px);letter-spacing:.02em}
 <body>
 <div class="wrap">
   <header class="top">
-    <h1>도서관 마을 탐험<span class="en">KAIST Library Village Tutorial</span></h1>
+    <h1>전자마을 탐험<span class="en">KAIST Library e-Village</span></h1>
     <div class="who" id="who"></div>
   </header>
   <div id="banner" class="banner hide"></div>
@@ -132,33 +134,46 @@ const T=(ko,en)=>`${ko}<span class="en">${en}</span>`;
 const ROLES=[['ug','학사과정','Undergraduate'],['ms','석사과정','Master’s student'],['phd','박사과정','PhD student'],['staff','교직원','Staff'],['prof','교수','Faculty']];
 const roleName=v=>{const r=ROLES.find(x=>x[0]===v);return r?r[1]:v};
 const V=[
- {id:'v1',ko:'종이마을',en:'Paper Village',c:'var(--paper)',cd:'var(--paperD)',npc:'paper',
-  hello:['어서 와요! 저는 책장지기 페이지예요. 인쇄도서 신청 방법을 알려줄게요.','Welcome! I’m Page, the shelf keeper. Let me show you how to request a print book.'],
+ {id:'v1',ko:'e-Book 마을',en:'e-Book Village',c:'var(--e)',cd:'var(--eD)',npc:'e',
+  hello:['반가워요! 저는 픽셀이에요. 교보문고 디지털도서관 앱에서 전자도서를 빌리고 희망도서를 신청하는 방법을 알려줄게요.','Hi! I’m Pixel. I’ll show you how to borrow e-Books and request new ones in the Kyobo Digital Library app. (Korean-language e-Books only — sorry, international friends!)'],
   steps:[
-   ['도서관 홈페이지에 접속해서 KAIST 계정으로 로그인해요.','Go to the library website and log in with your KAIST account.',['도서관 홈페이지','로그인 / Login','자료 검색'],1],
-   ['먼저 찾는 책을 검색해요. 도서관에 없으면 신청할 수 있어요.','Search for the book first. If the library doesn’t have it, you can request it.',['검색창: 책 제목 입력','검색 결과 없음 / No results','희망도서 신청 / Request a book'],1],
-   ['‘희망도서 신청’ 메뉴를 눌러요.','Click the “Request a Book” menu.',['내 서재 / My Library','희망도서 신청 / Request a Book','대출 현황'],1],
-   ['서명, 저자, 출판사를 입력하고 신청 버튼을 눌러요.','Enter the title, author and publisher, then press Submit.',['서명 / Title','저자 / Author · 출판사 / Publisher','신청 / Submit'],2],
-   ['신청 현황에서 진행 상태를 볼 수 있어요. 책이 들어오면 알림이 가고, 바로 빌릴 수 있어요.','Check the status in your request list. You’ll get a notice when it arrives, ready to borrow.',['신청 현황 / My Requests','처리중 → 입수 완료 / Processing → Arrived','대출 가능 알림 / Ready to borrow'],2]],
-  proof:['스탬프를 받았어요! 이제 직접 해 볼 차례예요. 아래 버튼으로 KAIST 도서관에 가서 읽고 싶은 인쇄책을 희망도서로 신청하고, 신청 완료 화면을 올려 주세요. 신청 인증은 선택이에요. 하지 않아도 종이마을·전자마을 튜토리얼과 한 줄 편지까지 마치면 경품에 응모돼요.','You got the stamp! Now try it for real: request a print book on the KAIST Library website and upload a screenshot of the completed request. This step is optional — finishing both tutorials and a one-line letter is enough to enter the prize draw.',['희망도서 신청 / Request a Book','신청이 완료되었습니다 / Request submitted','신청 현황 / My Requests'],1],
-  quiz:['찾는 인쇄책이 도서관에 없다면?','The print book you want isn’t in the library. What do you do?',
-   [['희망도서로 신청한다','Request it as a wish book',1],['다른 학교 도서관만 찾아본다','Only look at other libraries',0],['포기한다','Give up',0]]]},
- {id:'v2',ko:'전자마을',en:'E-Village',c:'var(--e)',cd:'var(--eD)',npc:'e',
-  hello:['반가워요! 저는 픽셀이에요. 교보문고 전자도서관에서 전자책을 신청하고 읽는 방법을 알려줄게요.','Hi! I’m Pixel. I’ll show you how to request and read e-books in the Kyobo e-book library. (Korean-language e-books only — sorry, international friends!)'],
+   ['앱스토어/플레이스토어에서 ‘교보문고 디지털도서관’ 앱을 설치해요.','Install the “Kyobo Digital Library” (교보문고 디지털도서관) app from the App Store or Google Play.',['앱 검색: 교보문고 디지털도서관','설치 / Install','열기 / Open'],1],
+   ['‘한국과학기술원(KAIST)’을 고르고 학번/사번으로 로그인해요. 비밀번호는 도서관 홈페이지 > 전자자료 > 전자도서의 ‘개인설정하기’에서 처음 한 번만 정하면 돼요.','Choose “한국과학기술원(KAIST)” and log in with your Student/Staff Number. Set your password just once on the library website (e-Resources > e-Books > Personal settings).',['ID: 학번/사번','PW: 도서관 홈페이지 > 개인설정하기 (최초 1회)','e-Book·오디오북 비밀번호 같음'],1],
+
+   ['통합검색에서 읽고 싶은 전자도서를 찾아보고, 없으면 통합검색 밑의 ‘+희망도서’ 버튼을 눌러요.','Search for the e-Book first. If it isn’t there, tap the “+희망도서” (request) button under the search bar.',['통합검색 / Search','+희망도서 / Request','검색 결과 / Results'],1],
+   ['신청할 책 1권을 골라 누르면 나오는 ‘신청하기’ 버튼을 눌러요.','Pick a book, tap it, then tap the “신청하기” (Request) button.',['도서 목록 / Book list','책 선택 / Choose a book','신청하기 / Request'],2],
+   ['‘희망도서 신청하기’ 팝업에서 신청사유를 확인하고(‘희망도서를 신청합니다’가 미리 적혀 있어요) ‘신청하기’를 누르면 끝! ‘나의 신청내역’에서 확인할 수 있어요.','In the request pop-up, check the reason (“희망도서를 신청합니다” is filled in for you) and tap “신청하기” — done! See it in “나의 신청내역” (My requests).',['신청사유: 희망도서를 신청합니다','신청하기 / Request','나의 신청내역 / My requests'],1]],
+  proof:['스탬프를 받았어요! 이제 직접 해 볼 차례예요. 교보문고 디지털도서관 앱에서 읽고 싶은 전자도서를 희망도서로 신청해 보세요. 신청은 선택이지만, 신청하면 경품 추첨 당첨 확률이 높아져요!','You got the stamp! Now try it for real: request an e-Book in the Kyobo Digital Library app. Requesting is optional, but it boosts your chance in the prize draw!',['교보문고 디지털도서관 앱','희망도서 신청하기 팝업 → 신청하기','나의 신청내역 / My requests'],2],
+  quiz:['교보문고 디지털도서관 앱에서 찾는 전자도서가 없다면?','The e-Book you want isn’t in the Kyobo Digital Library app. What do you do?',
+   [['통합검색 밑 ‘+희망도서’ 버튼으로 신청한다','Tap “+희망도서” under the search bar to request it',1],['종이책을 사서 스캔한다','Buy the paper book and scan it',0],['포기한다','Give up',0]]]},
+ {id:'v2',ko:'오디오북 마을',en:'Audiobook Village',c:'var(--audio)',cd:'var(--audioD)',npc:'audio',
+  hello:['어서 와요! 저는 헤드폰 요정 소리예요. 오디언도서관 앱에서 오디오북을 듣고 희망도서를 신청하는 방법을 알려줄게요.','Welcome! I’m Sori the headphone sprite. Let me show you how to listen to audiobooks and request new ones in the Audien Library app.'],
   steps:[
-   ['도서관 홈페이지에서 교보문고 전자도서관으로 들어가요.','From the library website, open the Kyobo e-book library.',['도서관 홈페이지','전자도서관 / eBook Library','교보문고 전자도서관 / Kyobo eBook Library'],2],
-   ['도서관 계정으로 로그인하고 읽고 싶은 전자책을 검색해요.','Log in with your library account and search for the e-book.',['로그인 / Login','검색: 전자책 제목','검색 결과'],1],
-   ['없는 책이면 ‘희망도서 신청’을 눌러 신청해요.','If it isn’t there, press “Request” to ask for it.',['검색 결과 없음 / No results','희망도서 신청 / Request','신청 내역'],1],
-   ['책이 들어오면 앱(예: 교보eBook)에서 대출해서 읽어요.','When it’s added, borrow it and read it in the app (e.g. Kyobo eBook).',['앱 설치 / Install app','대출 / Borrow','바로 읽기 / Read now'],1],
-   ['대출 기간이 끝나면 자동으로 반납돼요. 도서관에 오지 않아도 돼요.','It returns itself when the loan ends. No trip to the library needed.',['대출 기간 / Loan period','자동 반납 / Auto return','다음 책 빌리기'],1]],
-  proof:['스탬프를 받았어요! 이제 직접 해 볼 차례예요. 아래 버튼으로 KAIST 도서관에 가서 교보문고 전자도서관에서 전자책을 희망도서로 신청하고, 신청 완료 화면을 올려 주세요. 신청 인증은 선택이에요. 하지 않아도 종이마을·전자마을 튜토리얼과 한 줄 편지까지 마치면 경품에 응모돼요.','You got the stamp! Now try it for real: request an e-book in the Kyobo e-book library and upload a screenshot of the completed request. This step is optional — finishing both tutorials and a one-line letter is enough to enter the prize draw.',['교보문고 전자도서관 / Kyobo eBook Library','희망도서 신청 완료 / Request submitted','신청 내역 / My Requests'],1],
-  quiz:['전자도서를 다 읽으면 반납하러 도서관에 가야 할까?','Do you need to visit the library to return an e-book?',
-   [['아니요, 기간이 끝나면 자동 반납돼요','No, it returns automatically',1],['네, 데스크에 가야 해요','Yes, at the front desk',0],['반납하지 않아도 계속 내 것이에요','No, I keep it forever',0]]]},
- {id:'v3',ko:'편지마을',en:'Letter Village',c:'var(--letter)',cd:'var(--letterD)',npc:'letter',
-  hello:['마지막 마을이에요! 저는 우체통 포스티예요. 후배나 미래의 나에게 한 줄 편지를 남겨 주세요.','Last stop! I’m Posty the mailbox. Leave a one-line letter to a junior or your future self.']}
+   ['앱스토어/플레이스토어에서 ‘오디언도서관’ 앱을 설치하고 열어요.','Install and open the “Audien Library” (오디언도서관) app from the App Store or Google Play.',['앱 검색: 오디언도서관','설치 / Install','열기 / Open'],1],
+   ['학번/사번으로 로그인해요. 비밀번호는 교보문고 디지털도서관 앱과 같아요.','Log in with your Student/Staff Number. The password is the same as in the Kyobo Digital Library app.',['ID: 학번/사번','PW: 교보문고 디지털도서관 앱과 같음','처음이면 도서관 홈페이지 > 개인설정하기'],1],
+
+   ['홈 화면 아래 ‘베스트 오디오북’ 밑에 있는 메뉴에서 ‘희망도서 신청’을 눌러요.','On the home screen, below “Best audiobooks”, tap the “희망도서 신청” (Request) menu.',['홈 화면 / Home','베스트 오디오북 / Best audiobooks','희망도서 신청 / Request'],2],
+   ['‘추천도서’에서 고르거나, ‘더 많은 도서를 찾아보세요’ 아래의 분야(소설, 시/에세이, 인문/사회/역사 등 여러 분야)에서 듣고 싶은 책을 골라요.','Pick from “Recommended”, or browse the many genres under “Find more books” (fiction, poetry/essays, humanities/society/history and more).',['추천도서 / Recommended','더 많은 도서를 찾아보세요 / Find more','소설 · 시/에세이 · 인문/사회/역사 등'],2],
+   ['책을 누르면 나오는 ‘희망도서 신청’ 버튼을 누르면 끝! 신청 내역은 ‘내 서재’에서 볼 수 있고, 들어오면 앱에서 대출해 들어요.','Tap the book, then the “희망도서 신청” button — done! Check your requests in “내 서재” (My Library); when it arrives, borrow and listen in the app.',['희망도서 신청 버튼 / Request button','내 서재 > 희망도서 신청 내역 / My requests','대출·듣기 / Borrow & listen'],0]],
+  proof:['스탬프를 받았어요! 이제 직접 해 볼 차례예요. 오디언도서관 앱 홈 화면의 ‘희망도서 신청’ 메뉴에서 듣고 싶은 오디오북을 신청해 보세요. 신청은 선택이지만, 신청하면 경품 추첨 당첨 확률이 높아져요!','You got the stamp! Now try it for real: request an audiobook from the “희망도서 신청” menu in the Audien Library app. Requesting is optional, but it boosts your chance in the prize draw!',['오디언도서관 앱','희망도서 신청 완료 / Request submitted','내 서재 > 희망도서 신청 내역 / My requests'],1],
+  quiz:['오디언도서관 앱에서 희망도서를 신청하려면?','How do you request an audiobook in the Audien Library app?',
+   [['홈 화면의 ‘희망도서 신청’ 메뉴에서 책을 골라 신청 버튼을 누른다','Pick a book from the home-screen “희망도서 신청” menu and tap Request',1],['도서관 데스크에 전화한다','Call the library desk',0],['신청할 수 없다','You can’t request audiobooks',0]]]},
+ {id:'v4',ko:'웨이브온 마을',en:'WavveOn Village',c:'var(--wave)',cd:'var(--waveD)',npc:'wave',
+  hello:['안녕하세요! 저는 고래 웨이비예요. 도서관에서 방송·영화·해외시리즈를 볼 수 있는 OTT 웨이브온(WavveOn) 이용 방법을 알려줄게요.','Hi! I’m Wavy the whale. Let me show you how to watch TV, movies and series for free with WavveOn, the library’s OTT service.'],
+  steps:[
+   ['웨이브온은 학술문화관(E9, 도서관/문화관) 안에서만 이용할 수 있어요.','WavveOn works only inside the Academic Cultural Complex (E9, library & culture hall).',['E9 학술문화관','도서관 / Library','문화관 / Culture hall'],0],
+   ['PC로 볼 때: 키오스크나 예약시스템으로 지정 좌석을 예약해요. (도서관 4층 PC 열람석, 문화관 4층 미디어감상실 A)','On a PC: book a designated seat at the kiosk or online (Library 4F PC seats, Culture hall 4F Media Room A).',['키오스크 / Kiosk','좌석 예약 / Seat booking','4층 PC 열람석 · 미디어감상실 A'],1],
+   ['지정 좌석 PC 바탕화면의 웨이브(Wavve) 아이콘을 누르거나, 주소창에 www.wavve.com 을 입력해요.','Click the Wavve icon on the seat PC, or go to www.wavve.com.',['바탕화면 / Desktop','Wavve 아이콘','www.wavve.com'],1],
+   ['모바일로 볼 때: Welcome_KAIST 와이파이에 연결하고 Wavve 앱을 설치한 뒤 ‘웨이브온 입장하기’를 눌러요.','On mobile: join the Welcome_KAIST Wi-Fi, install the Wavve app and tap “Enter WavveOn”.',['Wi-Fi: Welcome_KAIST','Wavve 앱 설치 / Install','웨이브온 입장하기 / Enter WavveOn'],2],
+   ['동시에 10명까지만 볼 수 있어요. 다 보면 웹페이지나 앱을 꼭 닫아 주세요. 로그인 버튼이 뜨면 쿠키·캐시를 지워 보세요.','Only 10 people can watch at once — please close the page or app when you’re done. If you see a login button, clear your cookies/cache.',['동시 이용 최대 10명 / Max 10 users','다 본 뒤 닫기 / Close when done','문의 042-350-2231'],0]],
+  after:['스탬프를 받았어요! 뭘 봐야 할지 모르겠다면? 웨이브온 사서가 분야별로 추천작을 골라 드릴게요.','You got the stamp! Not sure what to watch? The WavveOn librarian will pick a recommendation for you by genre.',['PC: 4층 지정 좌석 예약 → Wavve 아이콘','모바일: Welcome_KAIST → Wavve 앱 → 웨이브온 입장하기','동시 10명 · 다 보면 꼭 닫기'],0],
+  quiz:['웨이브온을 다 본 뒤에는 어떻게 해야 할까?','What should you do when you finish watching WavveOn?',
+   [['웹페이지나 앱을 닫는다 (동시 10명 제한)','Close the page or app (max 10 users at once)',1],['다음 사람을 위해 켜 둔다','Leave it on for the next person',0],['아무렇게나 해도 된다','It doesn’t matter',0]]]},
+ {id:'v3',ko:'편지 마을',en:'Letter Village',c:'var(--letter)',cd:'var(--letterD)',npc:'letter',
+  hello:['마지막 마을이에요! 저는 우체통 포스티예요. 내 일상에 들어온 AI에게 하고 싶은 말은 무엇인가요? 한 줄 편지로 남겨 주세요.','Last stop! I’m Posty the mailbox. What would you like to say to the AI that has come into your daily life? Leave it as a one-line letter.']}
 ];
 /* ▼ 구글 Apps Script 웹 앱 주소를 따옴표 안에 붙여 넣으세요 / Paste the Apps Script web app URL here */
-const API_URL='https://script.google.com/macros/s/AKfycbybfOyGQTnOWRH2wkcmMHpOgqngfUjufAM5VDPiGw756HPCvn9QXSKD-CpnN7HpcA53/exec';
+const API_URL='';
 let me=null,local=!API_URL,myKey='';
 const KEY='kaist-lib-village';
 const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(_){}};
@@ -178,6 +193,8 @@ const SPR={
 paper:["................","...kkkkkkkkkk...","..kBbbbbbbbbbk..","..kBbbbbbbbbbk..","..kBbwwbbwwbbk..","..kBbwkbbwkbbk..","..kBbbbbbbbbbk..","..kBbpbbbbpbbk..","..kBbbbkkbbbbk..","..kBbbbbbbbbbk..","..kBwwwwwwwwwk..","..kBbbbbbbbbbk..","..kkkkkkkkkkkk..","...kk......kk...","...kk......kk...","................"],
 e:["................",".kkkkkkkkkkkkkk.",".kttttttttttttk.",".kteeeeeeeeeetk.",".kteewweewweetk.",".kteewkeewkeetk.",".kteeeeeeeeeetk.",".kteeekeekeeetk.",".kteeeekkeeeetk.",".kttttttttttttk.",".kkkkkkkkkkkkkk.","......kttk......","......kttk......","....kkkkkkkk....","...knnnnnnnnk...","...kkkkkkkkkk..."],
 letter:["................","....kkkkkkkk....","...kRrrrrrrrRk..","..kRrrrrrrrrrRk.","..kRrrrrrrrrrRk.","..kRrwwrrrwwrRk.","..kRrwkrrrwkrRk.","..kRrrrrrrrrrRk.","..kRkkkkkkkkkRk.","..kRrrrkkrrrrRk.","..kRrrrrrrrrrRk.","..kkkkkkkkkkkkk.","......kook......","......kook......","....kkkookkk....","................"],
+audio:["................", ".....kkkkkk.....", "...kkvvvvvvkk...", "..kvvkkkkkkvvk..", ".kvk.kssssk.kvk.", ".kvkksssssskkvk.", "kVVkswksswkskVVk", "kVVkskksskkskVVk", "kVVkpsssssspkVVk", "kVVksssrrssskVVk", ".kkkksssssskkkk.", "....kkkkkkkk....", "....kvvvvvvk....", "...kvvwvvwvvk...", "...kvvvvvvvvk...", "....kk....kk...."],
+wave:["................","..........kk....",".........kwwk...","..........kk....","...kkkkkkkk.....","..knnnnnnnnk..kk",".knnnnnnnnnnkknk",".knwknnnnnnnnnk.",".knkknnnnnnnnnk.",".knnnnnnnnnnkknk",".kwwwwwwwwwwk.kk","..kwwwwwwwwk....","...kkkkkkkk.....","................","kk..kk..kk..kk..","..kk..kk..kk..kk"],
 lib1:["....kkkkkkkk....","...kHHhhhhhhk...","..kHhhhhhhhhhk..","..khhssssssshk..","..khkkksskkkhk..","..khkwksskwkhk..","..khkkksskkkhk..","..khsssssssshk..","...kspssssspk...","...kssskksssk...","....kssssssk....","...kgggwwgggk...","..kgggbbbbgggk..","..kssgbBBbgssk..","..kgggbbbbgggk..","...kkkk..kkkk..."],
 lib2:["................","....kkkkkkkk....","...kvvvvvvvvk...","..kvVvvvvvvVvk..","..kHHHHHHHHHHk..","..kHssssssssHk..","..kHswksswkssk..","..kHsssssssssk..","...kspssssspk...","...kssskksssk...","....kssssssk....","...keeewweeek...","..keeekttkeeek..","..kssktyytkssk..","..keeekttkeeek..","...kkkk..kkkk..."]};
 function sprite(k,cls){const rows=SPR[k];let r='';rows.forEach((row,y)=>{let x=0;while(x<16){const c=row[x]||'.';let n=1;while(x+n<16&&(row[x+n]||'.')===c)n++;if(c!=='.'&&c!==' '&&PAL[c])r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${PAL[c]}"/>`;x+=n}});
@@ -192,17 +209,20 @@ function setWho(){$('#who').innerHTML=me?`${esc(me.nickname)} · ${esc(roleName(
 function banner(ko,en){const b=$('#banner');b.innerHTML=T(ko,en);b.classList.remove('hide')}
 
 function viewStart(){
- app.innerHTML=`${mapSvg(true)}<div class="pad"><h2 style="font-size:clamp(24px,3.6vw,34px)">${T('세 마을을 돌며 도서관 이용법을 배워요','Visit three villages and learn how to use the library')}</h2>
- <p>${T('종이마을에서 인쇄도서 신청, 전자마을에서 전자도서 신청을 배우고, 편지마을에서 한 줄 편지를 남기면 탐험 완료!','Learn print book requests in Paper Village, e-book requests in E-Village, then leave a one-line letter in Letter Village.')}</p>
- ${PRIZE()}<div class="row"><button class="btn" id="go">${T('시작하기','Start')}</button><button class="btn ghost" id="cont">${T('이미 등록했어요 (이어 하기)','I already registered (continue)')}</button><button class="btn ghost" id="pz">${T('광장 게시판 구경하기','Visit the Plaza board')}</button></div></div>`;
- $('#go').onclick=viewReg;$('#cont').onclick=viewLogin;$('#pz').onclick=()=>viewPlaza(viewStart);
+ app.innerHTML=`${mapSvg(true)}<div class="pad"><h2 style="font-size:clamp(24px,3.6vw,34px)">${T('네 마을을 돌며 도서관 전자 서비스를 배워요','Visit four villages and learn the library’s digital services')}</h2>
+ <p>${T('e-Book 마을과 오디오북 마을에서 앱으로 희망도서 신청하는 법, 웨이브온 마을에서 도서관 OTT 이용법을 배우고, 편지 마을에서 AI에게 한 줄 편지를 남기면 탐험 완료!','Learn to request e-Books and audiobooks in their apps, discover the library’s OTT service WavveOn, then leave a one-line letter to AI.')}</p>
+ <div class="row" style="margin-bottom:16px"><button class="btn" id="go">${T('시작하기','Start')}</button><button class="btn ghost" id="cont">${T('이미 등록했어요 (이어 하기)','I already registered (continue)')}</button><button class="btn ghost" id="pz">${T('광장 게시판 구경하기','Visit the Plaza board')}</button></div>${PRIZE()}</div>`;
+ $('#go').onclick=()=>viewReg();$('#cont').onclick=viewLogin;$('#pz').onclick=()=>viewPlaza(viewStart);
+ // 시작하기를 안 누르고 지도를 바로 눌러도: 마을 → 등록 화면, 광장 → 게시판 구경
+ app.querySelectorAll('.isle:not(.plaza)').forEach(g=>{g.onclick=()=>viewReg(true);g.setAttribute('tabindex','0');g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();viewReg(true)}}});
+ const pzI=app.querySelector('.isle.plaza');if(pzI){pzI.onclick=()=>viewPlaza(viewStart);pzI.setAttribute('tabindex','0');pzI.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();viewPlaza(viewStart)}}}
 }
 async function storeInfo(n){if(!local)await api({action:'update',idNo:me.idNo,phone:me.phone,newIdNo:n.idNo,newPhone:n.phone,role:n.role,nickname:n.nickname})}
 async function wipeMe(){if(!local)await api({action:'delete',idNo:me.idNo,phone:me.phone});try{localStorage.removeItem(KEY)}catch(_){}}
 function viewLogin(){
  app.innerHTML=`<div class="pad"><h2 style="font-size:30px;margin-bottom:16px">${T('이어 하기','Continue')}</h2>
  <form class="reg" id="lg" novalidate>
-  <label class="f">${T('학번/사번','Student or employee ID')}<input id="lid" inputmode="numeric" autocomplete="username" maxlength="12"></label>
+  <label class="f">${T('학번/사번','Student/Staff Number')}<input id="lid" inputmode="numeric" autocomplete="username" maxlength="12"></label>
   <label class="f">${T('PIN (숫자 4~6자리)','PIN (4–6 digits)')}<input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"></label>
   <p style="margin:0;font-size:13px;color:var(--mute)">${T('PIN을 잊었다면 학번/사번을 적어 ebook_main@kaist.ac.kr 로 문의해 주세요. 도서관이 초기화하면 이 화면에서 새 PIN을 넣는 순간 그 번호로 다시 정해져요.','Forgot your PIN? Email ebook_main@kaist.ac.kr with your ID to reset it, then enter a new PIN here.')}</p>
   <div class="err" id="err" role="alert"></div>
@@ -222,14 +242,14 @@ function viewMyInfo(){delArmed=false;
  app.innerHTML=`<div class="pad"><h2 style="font-size:30px;margin-bottom:16px">${T('내 정보','My info')}</h2>
  <form class="reg" id="mi" novalidate>
   <label class="f">${T('신분','Status')}<select id="role">${ROLES.map(r=>`<option value="${r[0]}" ${me.role===r[0]?'selected':''}>${r[1]} / ${r[2]}</option>`).join('')}</select></label>
-  <label class="f">${T('학번/사번','Student or employee ID')}<input id="idno" inputmode="numeric" maxlength="12" value="${esc(me.idNo)}"></label>
+  <label class="f">${T('학번/사번','Student/Staff Number')}<input id="idno" inputmode="numeric" maxlength="12" value="${esc(me.idNo)}"></label>
   <label class="f">${T('닉네임 (2~12자)','Nickname (2–12 characters)')}<input id="nick" maxlength="12" value="${esc(me.nickname)}"></label>
   <p style="margin:0;font-size:14px">${T(`입력한 추천인: ${esc(me.ref||'없음')}`,`Referrer entered: ${esc(me.ref||'none')}`)}</p>
   <div class="err" id="err" role="alert"></div>
   <div class="row"><button class="btn" type="submit">${T('저장','Save')}</button><button class="btn ghost" type="button" id="cancel">${T('취소','Cancel')}</button></div>
  </form>
  <div class="consent" style="margin-top:28px;max-width:520px"><b>${T('내 기록 삭제','Delete my record')}</b>
-  <p style="margin:6px 0 10px">${T('등록 정보, 스탬프, 인증 캡처, 한 줄 편지, 내가 누른 좋아요가 모두 지워지고 처음부터 다시 시작해요. 되돌릴 수 없어요.','Your registration, stamps, screenshots, letter and likes are deleted and you start over. This can’t be undone.')}</p>
+  <p style="margin:6px 0 10px">${T('등록 정보, 스탬프, 한 줄 편지, 내가 누른 좋아요가 모두 지워지고 처음부터 다시 시작해요. 되돌릴 수 없어요.','Your registration, stamps, letter and likes are deleted and you start over. This can’t be undone.')}</p>
   <button class="btn ghost" id="del" style="border-color:var(--letterD);color:var(--letterD)">${T('기록 지우고 처음부터','Delete and start over')}</button><div class="err" id="derr"></div></div></div>`;
  $('#cancel').onclick=viewMap;
  $('#mi').onsubmit=async e=>{e.preventDefault();const er=m=>$('#err').innerHTML=m;
@@ -244,21 +264,22 @@ function viewMyInfo(){delArmed=false;
   try{await wipeMe();me=null;myLikes=new Set();wallDocs=wallDocs.filter(d=>d.id!==myLetterId());setWho();viewStart()}
   catch(_){$('#del').disabled=false;$('#derr').innerHTML=T('삭제하지 못했어요. 다시 시도해 주세요.','Could not delete. Please try again.')}};
 }
-function viewReg(){
- app.innerHTML=`<div class="pad"><h2 style="font-size:30px;margin-bottom:16px">${T('탐험가 등록','Explorer registration')}</h2>
+function viewReg(hint){
+ app.innerHTML=`<div class="pad"><button type="button" class="mini" id="rtop" style="margin-bottom:10px">← ${T('처음으로','Back')}</button><h2 style="font-size:30px;margin-bottom:16px">${T('탐험가 등록','Explorer registration')}</h2>${hint?`<p style="margin:-6px 0 14px;font-size:15px">${T('마을에 들어가려면 먼저 탐험가로 등록해 주세요!','Register as an explorer first to enter the villages.')} <button type="button" class="mini" id="regCont">${T('이미 등록했어요 (이어 하기)','I already registered')}</button></p>`:''}
  <form class="reg" id="reg" novalidate>
   <label class="f">${T('신분','Status')}<select id="role" required><option value="">선택 / Select</option>${ROLES.map(r=>`<option value="${r[0]}">${r[1]} / ${r[2]}</option>`).join('')}</select></label>
-  <label class="f"><span id="idl">${T('학번 또는 사번','Student or employee ID')}</span><input id="idno" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+  <label class="f"><span id="idl">${T('학번 또는 사번','Student/Staff Number')}</span><input id="idno" inputmode="numeric" autocomplete="off" maxlength="12"></label>
   <label class="f">${T('닉네임 (2~12자)','Nickname (2–12 characters)')}<input id="nick" maxlength="12" autocomplete="nickname"></label>
   <label class="f">${T('PIN 비밀번호 (숫자 4~6자리)','PIN (4–6 digits)')}<input id="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
   <label class="f">${T('PIN 확인','Confirm PIN')}<input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6"></label>
   <p style="margin:-6px 0 0;font-size:13px;color:var(--mute)">${T('다른 기기에서 이어 할 때 학번/사번과 함께 써요. 잊으면 ebook_main@kaist.ac.kr 로 문의하면 다시 정할 수 있어요.','Use it with your ID to continue on another device. Forgot it? Email ebook_main@kaist.ac.kr to reset it.')}</p>
-  <label class="f">${T('추천인 학번/사번 (선택)','Referrer’s student/employee ID (optional)')}<input id="ref" inputmode="numeric" autocomplete="off" maxlength="12"></label>
-  <div class="consent">${T('수집 항목: 신분, 학번/사번, 닉네임, 추천인 학번/사번 · 목적: 행사 참여 확인, 경품 추첨·당첨 연락 · 공개 범위: 광장 게시판에는 닉네임과 편지만 공개되고, 학번/사번은 담당자만 볼 수 있어요 · 보유 기간: 행사 종료 후 파기','Collected: status, ID, nickname, referrer ID · Purpose: participation check, prize draw and winner contact · Only your nickname and letter are public; your ID is seen by staff only · Deleted after the event')}
+  <label class="f">${T('추천인 학번/사번 (선택)','Referrer’s Student/Staff Number (optional)')}<input id="ref" inputmode="numeric" autocomplete="off" maxlength="12"></label>
+  <div class="consent">${T('수집 항목: 신분, 학번/사번, 닉네임, 추천인 학번/사번 · 목적: 행사 참여 확인, 희망도서 신청 여부 확인, 경품 추첨·당첨 연락 · 공개 범위: 광장 게시판에는 닉네임과 편지만 공개되고, 학번/사번은 담당자만 볼 수 있어요 · 보유 기간: 행사 종료 후 파기','Collected: status, ID, nickname, referrer ID · Purpose: participation check, checking book requests, prize draw and winner contact · Only your nickname and letter are public; your ID is seen by staff only · Deleted after the event')}
    <label><input type="checkbox" id="ok"><span>${T('개인정보 수집·이용에 동의합니다.','I agree to the collection and use of my personal information.')}</span></label></div>
   <div class="err" id="err" role="alert"></div>
-  <div class="row"><button class="btn" type="submit">${T('등록하고 지도 보기','Register and open the map')}</button></div>
+  <div class="row"><button class="btn ghost" type="button" id="rback">${T('처음으로','Back')}</button><button class="btn" type="submit">${T('등록하고 지도 보기','Register and open the map')}</button></div>
  </form></div>`;
+ {const rc=$('#regCont');if(rc)rc.onclick=viewLogin;$('#rback').onclick=viewStart;$('#rtop').onclick=viewStart;}
  $('#role').onchange=e=>{const s=['staff','prof'].includes(e.target.value);$('#idl').innerHTML=s?T('사번','Employee ID'):T('학번','Student ID')};
  $('#reg').onsubmit=async e=>{e.preventDefault();
   const role=$('#role').value,idNo=$('#idno').value.trim(),nickname=$('#nick').value.trim();
@@ -286,31 +307,32 @@ async function save(){
 }
 function pixIsle(cx,cy,rx,ry,fill,extra){const st=10;let o='';for(let yy=-ry;yy<ry;yy+=st){const m=yy+st/2,w=Math.round(rx*Math.sqrt(Math.max(0,1-(m/ry)**2))/st)*st;if(w>0)o+=`<rect x="${cx-w}" y="${cy+yy}" width="${2*w}" height="${st}" fill="${fill}" ${extra||''}/>`}return o}
 function mapSvg(preview){
- const pos=[[200,340],[455,205],[715,350]];
+ const pos=[[115,340],[320,185],[580,185],[785,340]];
  const isl=V.map((v,i)=>{const[x,y]=pos[i];const lock=!preview&&!unlocked(i);const ok=!preview&&done(v.id);const pend=!preview&&!ok&&learned(v.id);
-  const deco=v.npc==='paper'?`<g fill="${v.c}" stroke="${v.cd}" stroke-width="3"><rect x="${x-60}" y="${y-62}" width="26" height="54"/><rect x="${x-30}" y="${y-80}" width="30" height="72"/><rect x="${x+4}" y="${y-56}" width="24" height="48"/><rect x="${x+32}" y="${y-70}" width="28" height="62"/></g>`
+  const deco=v.npc==='audio'?`<g><path d="M${x-44} ${y-30} v-22 a44 44 0 0 1 88 0 v22" fill="none" stroke="#14203f" stroke-width="12"/><path d="M${x-44} ${y-30} v-22 a44 44 0 0 1 88 0 v22" fill="none" stroke="${v.c}" stroke-width="5"/><rect x="${x-60}" y="${y-46}" width="30" height="42" fill="#14203f"/><rect x="${x-54}" y="${y-40}" width="18" height="30" fill="${v.c}"/><rect x="${x+30}" y="${y-46}" width="30" height="42" fill="#14203f"/><rect x="${x+36}" y="${y-40}" width="18" height="30" fill="${v.c}"/><g fill="#14203f"><rect x="${x-14}" y="${y-62}" width="6" height="26"/><rect x="${x-20}" y="${y-40}" width="12" height="8"/><rect x="${x-8}" y="${y-62}" width="16" height="6"/><rect x="${x+8}" y="${y-62}" width="6" height="20"/><rect x="${x+2}" y="${y-46}" width="12" height="8"/></g><rect x="${x-4}" y="${y-96}" width="8" height="8" fill="#ffcf4a"/><rect x="${x+50}" y="${y-84}" width="6" height="6" fill="#ffcf4a"/><rect x="${x-58}" y="${y-80}" width="6" height="6" fill="#ffcf4a"/></g>`
+   :v.npc==='wave'?`<g><rect x="${x-56}" y="${y-92}" width="112" height="76" fill="#14203f"/><rect x="${x-48}" y="${y-84}" width="96" height="56" fill="${v.c}"/><path d="M${x-30} ${y-46} q12 -18 30 -6 q14 -16 30 0" stroke="#fff" stroke-width="5" fill="none"/><rect x="${x-10}" y="${y-16}" width="20" height="10" fill="#14203f"/></g>`
    :v.npc==='e'?`<g><rect x="${x-56}" y="${y-84}" width="34" height="76" fill="#14203f"/><rect x="${x-50}" y="${y-78}" width="22" height="50" fill="${v.c}"/><rect x="${x-14}" y="${y-100}" width="40" height="92" fill="#14203f"/><rect x="${x-8}" y="${y-94}" width="28" height="64" fill="${v.c}"/><rect x="${x+32}" y="${y-62}" width="28" height="54" fill="#14203f"/><rect x="${x+37}" y="${y-57}" width="18" height="34" fill="${v.c}"/></g>`
    :`<g stroke="${v.cd}" stroke-width="3"><rect x="${x-58}" y="${y-62}" width="70" height="54" fill="#fff"/><path d="M${x-58} ${y-62} l35 26 l35 -26" fill="none"/><rect x="${x+22}" y="${y-74}" width="34" height="58" fill="${v.c}"/><rect x="${x+30}" y="${y-60}" width="18" height="5" fill="#14203f" stroke="none"/><rect x="${x+36}" y="${y-16}" width="6" height="14" fill="${v.cd}"/></g>`;
   return `<g class="isle ${lock?'locked':''}" data-i="${i}" tabindex="${preview?-1:0}" role="button" aria-label="${v.ko} ${v.en}">
-   ${pixIsle(x,y+18,130,56,"#0d2b7a",'opacity=".35"')}
-   <g class="ring">${pixIsle(x,y,124,52,"#f6e7c4")}${pixIsle(x,y-6,104,38,"#9fd67b")}<rect x="${x-70}" y="${y-20}" width="10" height="10" fill="#6fbf52"/><rect x="${x+62}" y="${y}" width="10" height="10" fill="#6fbf52"/></g>${deco}
-   <rect x="${x-74}" y="${y+26}" width="148" height="44" fill="#fff" stroke="#14203f" stroke-width="3"/>
-   <text x="${x}" y="${y+46}" text-anchor="middle" font-family="Do Hyeon" font-size="20" fill="#14203f">${i+1}. ${v.ko}</text>
-   <text x="${x}" y="${y+63}" text-anchor="middle" font-size="12" fill="#5a6789">${v.en}</text>
-   ${ok?`<g transform="translate(${x+92} ${y-50})"><rect x="-22" y="-22" width="44" height="44" fill="${v.cd}" stroke="#fff" stroke-width="4"/><path d="M-10 0 l7 8 l13 -15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>`:''}
-   ${pend?`<g transform="translate(${x+92} ${y-50})"><rect x="-22" y="-22" width="44" height="44" fill="var(--gold)" stroke="#fff" stroke-width="4"/><rect x="-12" y="-7" width="24" height="17" fill="#14203f"/><circle cy="2" r="5" fill="var(--gold)"/><rect x="-5" y="-11" width="10" height="5" fill="#14203f"/></g>`:''}
-   ${lock?`<g transform="translate(${x+92} ${y-50})"><rect x="-20" y="-20" width="40" height="40" fill="#14203f"/><rect x="-9" y="-3" width="18" height="14" fill="#fff"/><path d="M-5 -3 v-5 a5 5 0 0 1 10 0 v5" stroke="#fff" stroke-width="3" fill="none"/></g>`:''}
+   ${pixIsle(x,y+18,98,50,"#0d2b7a",'opacity=".35"')}
+   <g class="ring">${pixIsle(x,y,92,46,"#f6e7c4")}${pixIsle(x,y-6,76,32,"#9fd67b")}<rect x="${x-70}" y="${y-20}" width="10" height="10" fill="#6fbf52"/><rect x="${x+62}" y="${y}" width="10" height="10" fill="#6fbf52"/></g>${deco}
+   <g class="lbl"><rect x="${x-80}" y="${y+26}" width="160" height="44" fill="#fff" stroke="#14203f" stroke-width="3"/>
+   <text x="${x}" y="${y+46}" text-anchor="middle" font-family="Do Hyeon" font-size="19" fill="#14203f" class="ko">${i+1}. ${v.ko}</text>
+   <text x="${x}" y="${y+63}" text-anchor="middle" font-size="12" fill="#5a6789" class="en2">${v.en}</text></g>
+   ${ok?`<g transform="translate(${x+70} ${y-56})"><rect x="-22" y="-22" width="44" height="44" fill="${v.cd}" stroke="#fff" stroke-width="4"/><path d="M-10 0 l7 8 l13 -15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>`:''}
+   ${pend?`<g transform="translate(${x+70} ${y-56})"><rect x="-22" y="-22" width="44" height="44" fill="var(--gold)" stroke="#fff" stroke-width="4"/><rect x="-12" y="-7" width="24" height="17" fill="#14203f"/><circle cy="2" r="5" fill="var(--gold)"/><rect x="-5" y="-11" width="10" height="5" fill="#14203f"/></g>`:''}
+   ${lock?`<g transform="translate(${x+70} ${y-56})"><rect x="-20" y="-20" width="40" height="40" fill="#14203f"/><rect x="-9" y="-3" width="18" height="14" fill="#fff"/><path d="M-5 -3 v-5 a5 5 0 0 1 10 0 v5" stroke="#fff" stroke-width="3" fill="none"/></g>`:''}
   </g>`}).join('');
- return `<div class="fig"><svg viewBox="0 0 900 520" role="img" aria-label="세 마을 지도 / Map of three villages">
+ return `<div class="fig"><svg viewBox="0 0 900 520" role="img" aria-label="네 마을 지도 / Map of four villages">
   <defs><pattern id="wv" width="60" height="40" patternUnits="userSpaceOnUse"><rect x="6" y="14" width="18" height="4" fill="#ffffff2e"/><rect x="36" y="32" width="14" height="4" fill="#ffffff22"/></pattern></defs>
   <rect width="900" height="520" fill="var(--sea)"/><rect width="900" height="520" fill="url(#wv)"/>
-  <path d="M200 340 C 300 300 345 225 455 205 S 625 290 715 350" stroke="#fff" stroke-width="8" stroke-dasharray="8 14" fill="none" opacity=".85"/>
+  <path d="M115 340 C 180 260 250 200 320 185 S 500 170 580 185 S 720 260 785 340" stroke="#fff" stroke-width="8" stroke-dasharray="8 14" fill="none" opacity=".85"/>
   <g class="isle plaza" tabindex="${preview?-1:0}" role="button" aria-label="광장 게시판 Plaza board">
    ${pixIsle(450,452,112,42,"#0d2b7a",'opacity=".35"')}<g class="ring">${pixIsle(450,440,106,38,"#f6e7c4")}</g>
    <rect x="404" y="384" width="92" height="56" fill="#8a5a2b"/><rect x="410" y="390" width="80" height="44" fill="#fff4c2"/>
    <rect x="418" y="396" width="24" height="14" fill="#ff7a8a"/><rect x="448" y="398" width="34" height="12" fill="#36d6c8"/><rect x="420" y="415" width="30" height="12" fill="#e9b872"/><rect x="456" y="416" width="26" height="12" fill="#ffcf4a"/>
    <rect x="424" y="440" width="6" height="12" fill="#8a5a2b"/><rect x="470" y="440" width="6" height="12" fill="#8a5a2b"/>
-   <rect x="374" y="456" width="152" height="34" fill="#fff" stroke="#14203f" stroke-width="3"/><text x="450" y="479" text-anchor="middle" font-family="Do Hyeon" font-size="17" fill="#14203f">광장 게시판 Plaza</text></g>
+   <g class="lbl"><rect x="374" y="456" width="152" height="34" fill="#fff" stroke="#14203f" stroke-width="3"/><text x="450" y="479" text-anchor="middle" font-family="Do Hyeon" font-size="17" fill="#14203f">광장 게시판 Plaza</text></g></g>
   ${isl}</svg></div>`;
 }
 function viewMap(){
@@ -320,8 +342,8 @@ function viewMap(){
  const pend=V.filter(v=>!done(v.id)&&learned(v.id));
  app.innerHTML=`${mapSvg(false)}<div class="pad"><div class="row" style="justify-content:space-between">
   <h2 style="font-size:26px">${all?T('모든 마을을 탐험했어요!','You explored every village!'):needProof?T(`${nv.ko} 신청 인증이 남았어요`,`${nv.en}: upload your proof`):T(`${nv.ko}로 가볼까요?`,`Shall we head to ${nv.en}?`)}</h2>
-  ${all?`<button class="btn" id="cert">${T('완료 확인증 보기','See your certificate')}</button>`:`<button class="btn" id="next">${needProof?T('인증하러 가기','Upload proof'):T('출발','Go')}</button>`}</div>
-  ${pend.length?`<p style="margin:10px 0 0;font-size:14px">${T(`인증 대기: ${pend.map(v=>v.ko).join(', ')} — 신청 완료 화면을 올리면 스탬프를 받아요.`,`Waiting for proof: ${pend.map(v=>v.en).join(', ')} — upload your screenshot to get the stamp.`)}</p>`:''}
+  ${all?`<button class="btn" id="cert">${T('참여 인증서 보기','See your certificate')}</button>`:`<button class="btn" id="next">${needProof?T('인증하러 가기','Upload proof'):T('출발','Go')}</button>`}</div>
+  <p style="margin:10px 0 0;font-size:14px">${T('e-Book·오디오북 앱에서 희망도서를 신청하면 경품 추첨 당첨 확률이 높아져요! (선택)','Request books in the e-Book/audiobook apps to boost your prize-draw chances (optional).')}</p>
   <div style="margin-top:14px">${stampsHtml()}</div>
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="shOpen">${T('친구 추천하기','Invite friends')}</button></div><div id="shWrap"></div></div>`;
  $('#shOpen').onclick=()=>{$('#shWrap').innerHTML=shareBox();bindShare();$('#shOpen').remove()};
@@ -332,80 +354,77 @@ function viewMap(){
 function sceneShell(v,inner){return `<div style="background:${v.c};padding:14px clamp(18px,3vw,28px)" class="row"><button class="btn ghost" id="back" style="background:#ffffffcc;color:#14203f;border:0">← ${T('지도','Map')}</button><h2 style="font-size:28px;color:#14203f">${T(v.ko,v.en)}</h2></div><div class="pad">${inner}</div>`}
 function viewVillage(i,review){
  const v=V[i]; if(v.id==='v3')return viewLetter(v);
- if(done(v.id)&&!review)return viewProof(i);
+ if(done(v.id)&&!review&&(v.proof||v.after))return viewTry(i);
  let s=-1;
  const draw=()=>{
   const st=s>=0?v.steps[s]:null, last=s===v.steps.length;
   let right='';
-  if(st)right=`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;library.kaist.ac.kr</div><ul>${st[2].map((t,k)=>`<li class="${k===st[3]?'hi':''}">${esc(t)}</li>`).join('')}</ul></div>`;
+  if(st)right=`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;${v.id==='v4'?'Wavve':v.id==='v2'?'오디언도서관':'교보문고 디지털도서관'}</div><ul>${st[2].map((t,k)=>`<li class="${k===st[3]?'hi':''}">${esc(t)}</li>`).join('')}</ul></div>`;
   const say=last?[v.quiz[0],v.quiz[1]]:(st?[st[0],st[1]]:v.hello);
   app.innerHTML=sceneShell(v,`<div class="scene"><div><div class="npc">${npcSvg(v.npc)}<div class="bubble">${T(say[0],say[1])}</div></div>
    ${last?`<div class="quiz">${v.quiz[2].map((o,k)=>`<button class="opt" data-k="${k}">${T(o[0],o[1])}</button>`).join('')}</div><div class="err" id="qm" role="status"></div>`:''}
    <div class="dots">${[...Array(v.steps.length+1)].map((_,k)=>`<i class="${k<=s?'on':''}"></i>`).join('')}</div>
    ${last?'':`<div class="row">${s>=0?`<button class="btn ghost" id="prev">${T('이전','Back')}</button>`:''}<button class="btn" id="nx">${s<0?T('배우기 시작','Start learning'):s===v.steps.length-1?T('퀴즈 풀기','Take the quiz'):T(`다음 (${s+1}/${v.steps.length})`,'Next')}</button></div>`}
-   </div><div>${right||(last?`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;stamp card</div><ul><li class="hi">${T('정답을 맞히면 스탬프!','Answer correctly to get the stamp!')}</li><li>${T('희망도서 직접 신청·인증은 선택','Requesting a book yourself is optional')}</li></ul></div>`:`<div class="mock"><div class="bar"><i></i><i></i><i></i></div><ul><li>${T(`${v.ko}에 오신 걸 환영해요`,`Welcome to ${v.en}`)}</li><li>${T('단계마다 화면 예시를 보여줄게요','I’ll show a sample screen for each step')}</li></ul></div>`)}</div></div>`);
+   </div><div>${right||(last?`<div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;stamp card</div><ul><li class="hi">${T('정답을 맞히면 스탬프!','Answer correctly to get the stamp!')}</li><li>${v.proof?T('희망도서 직접 신청은 선택 (하면 당첨 확률 UP)','Requesting a book is optional (boosts your draw chance)'):T('정답을 맞히면 다음 마을이 열려요','A correct answer opens the next village')}</li></ul></div>`:`<div class="mock"><div class="bar"><i></i><i></i><i></i></div><ul><li>${T(`${v.ko}에 오신 걸 환영해요`,`Welcome to ${v.en}`)}</li><li>${T('단계마다 화면 예시를 보여줄게요','I’ll show a sample screen for each step')}</li></ul></div>`)}</div></div>`);
   $('#back').onclick=viewMap;
   if(!last){$('#nx').onclick=()=>{s++;draw()};if($('#prev'))$('#prev').onclick=()=>{s--;draw()}}
   else app.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{const o=v.quiz[2][+b.dataset.k];
    if(o[2]){b.classList.add('right');me.learned={...(me.learned||{}),[v.id]:Date.now()};me.stamps={...me.stamps,[v.id]:me.stamps[v.id]||Date.now()};await save();
-    $('#qm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('정답! 스탬프를 받았어요.','Correct! You got the stamp.')}</span>`;setTimeout(()=>viewProof(i),1100)}
+    $('#qm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('정답! 스탬프를 받았어요.','Correct! You got the stamp.')}</span>`;setTimeout(()=>(v.proof||v.after)?viewTry(i):(V.every(x=>done(x.id))?viewCert():viewMap()),1100)}
    else{b.classList.add('wrong');$('#qm').innerHTML=T('다시 골라 보세요.','Try another answer.')}});
  };
  draw();
 }
-function shrink(file){return new Promise((ok,no)=>{const img=new Image();const u=URL.createObjectURL(file);
- img.onload=()=>{const m=1000,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
-  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u})}
-const BOOKS={},BFILE={v1:'books-print.json',v2:'books-ebook.json'};
+const BOOKS={},BFILE={v1:'books-ebook.json',v2:'books-audio.json'};
+/* 웨이브온 추천작 기본값 (시트 '웨이브온 추천' 탭이 비어 있을 때 사용, [예시]는 시연용) */
+const WAVE_SEED=[{"c": "영화 및 해외 시리즈", "t": "젠틀맨", "d": "누명을 벗기 위해 검사로 위장한 흥신소 사장의 통쾌한 범죄 추적극! 스타일리시한 오락 영화"}, {"c": "드라마 및 뉴클래식", "t": "옆자리, 프란체스카", "d": "레전드 시트콤 《안녕, 프란체스카》의 세계관이 고등학교로! 엉뚱 발랄 뱀파이어 하이틴 코미디 시리즈"}, {"c": "예능 및 서바이벌", "t": "베팅 온 팩트", "d": "진짜와 가짜를 가려내라! 칩을 걸고 펼쳐지는 고도의 심리전과 치열한 추론 서바이벌"}, {"c": "시사·교양 및 다큐멘터리", "t": "포식자들: 사이버 레커, 전쟁의 기록", "d": "타인의 삶을 먹잇감 삼는 '사이버 레커'의 실체와 이에 맞서는 이들의 기록을 담은 심층 다큐멘터리"}, {"c": "영화 및 해외 시리즈", "t": "[예시] 한밤의 연구실", "d": "시험 기간 연구실에서 벌어지는 미스터리 스릴러"}, {"c": "드라마 및 뉴클래식", "t": "[예시] 캠퍼스 연대기", "d": "90년대 대학 생활을 그린 뉴클래식 드라마"}, {"c": "예능 및 서바이벌", "t": "[예시] 퀴즈 캠퍼스", "d": "대학생 팀 대항 두뇌 퀴즈 예능"}, {"c": "시사·교양 및 다큐멘터리", "t": "[예시] AI와 함께 사는 법", "d": "일상에 들어온 AI를 짚어 보는 교양 다큐"}, {"c": "영화 및 해외 시리즈", "t": "[예시] 런던 하숙집", "d": "유학생들의 좌충우돌 해외 시트콤"}, {"c": "드라마 및 뉴클래식", "t": "[예시] 다시 봄", "d": "다시 보고 싶은 명작 가족 드라마"}, {"c": "예능 및 서바이벌", "t": "[예시] 무인도 생존기", "d": "팀워크로 버티는 리얼 서바이벌"}, {"c": "시사·교양 및 다큐멘터리", "t": "[예시] 바다의 시간", "d": "기후 변화와 바다 생태계 다큐멘터리"}, {"c": "영화 및 해외 시리즈", "t": "[예시] 마지막 우주선", "d": "지구를 떠난 과학자들의 SF 드라마"}, {"c": "드라마 및 뉴클래식", "t": "[예시] 우리 동네 도서관", "d": "작은 도서관을 지키는 사람들의 힐링 드라마"}, {"c": "예능 및 서바이벌", "t": "[예시] 요리 배틀 로얄", "d": "재료 하나로 겨루는 요리 서바이벌"}, {"c": "시사·교양 및 다큐멘터리", "t": "[예시] 뇌의 비밀", "d": "공부와 기억의 과학을 다룬 다큐"}, {"c": "영화 및 해외 시리즈", "t": "[예시] 여름 바다 영화제", "d": "가볍게 보기 좋은 휴먼 코미디 영화"}, {"c": "드라마 및 뉴클래식", "t": "[예시] 시간 여행 하숙집", "d": "과거와 현재를 오가는 판타지 로맨스"}, {"c": "예능 및 서바이벌", "t": "[예시] 여행은 즉흥", "d": "주사위로 행선지를 정하는 여행 예능"}, {"c": "시사·교양 및 다큐멘터리", "t": "[예시] 도시의 밤", "d": "밤에 일하는 사람들을 따라간 시사 다큐"}];
 async function loadBooks(vid){if(BOOKS[vid]&&BOOKS[vid].length)return BOOKS[vid];
  if(!local){try{const j=await api({action:'books',kind:vid});if(j.books&&j.books.length){BOOKS[vid]=j.books;return BOOKS[vid]}}catch(_){}}
+ if(vid==='v4'){BOOKS[vid]=WAVE_SEED;return BOOKS[vid]}
  try{const r=await fetch(BFILE[vid]);BOOKS[vid]=await r.json()}catch(_){BOOKS[vid]=[]}return BOOKS[vid]}
-let recKind='all',recCur=null;
-function recBox(v){const who=v.id==='v1'?T('인쇄책 담당 사서 NPC','Print book librarian'):T('교보문고 전자책 담당 사서 NPC','Kyobo e-book librarian');
- return `<div class="rec"><div class="librarian">${sprite(v.id==='v2'?'lib2':'lib1')}<div><b>${T('뭘 신청할지 모르겠다면?','Not sure what to request?')}</b>
- <p style="margin:4px 0 8px;font-size:14px">${who} — ${v.id==='v2'?T('교보문고 전자도서 중 도서관에 아직 없는 책 목록에서 한 권 골라 드려요.','I’ll pick a Kyobo e-book the library doesn’t have yet.'):T('도서관에 아직 없는 책 목록에서 한 권 골라 드려요.','I’ll pick a book the library doesn’t have yet.')}</p></div></div>
- <div class="row" id="rk">${(v.id==='v2'?[]:[['all','전체','All'],['국내','국내','Korean'],['국외','국외','International']]).map(o=>`<button type="button" class="mini" data-k="${o[0]}" aria-pressed="${recKind===o[0]}" style="${recKind===o[0]?'background:var(--ink);color:var(--card)':''}">${o[1]} ${o[2]}</button>`).join('')}
- <button type="button" class="btn" id="recGo" style="min-height:40px;padding:6px 14px">${T('추천 받기','Recommend a book')}</button></div><div id="recOut"></div></div>`}
+let recCat='all',recCur=null;
+function recBox(v){const w=v.id==='v4';
+ const who=w?T('웨이브온 담당 사서 NPC','WavveOn librarian'):v.id==='v1'?T('교보문고 전자도서 담당 사서 NPC','Kyobo e-Book librarian'):T('오디언 오디오북 담당 사서 NPC','Audien audiobook librarian');
+ const msg=w?T('분야를 고르면 도서관이 고른 웨이브온 추천작 중에서 하나 골라 드려요.','Pick a genre and I’ll choose one of the library’s WavveOn picks.'):T('분야를 고르면 도서관에 아직 없는 책 목록에서 한 권 골라 드려요.','Pick a field and I’ll choose a book the library doesn’t have yet.');
+ return `<div class="rec"><div class="librarian">${sprite(w?'wave':v.id==='v1'?'lib2':'lib1')}<div><b>${w?T('뭘 봐야 할지 모르겠다면?','Not sure what to watch?'):T('뭘 신청할지 모르겠다면?','Not sure what to request?')}</b>
+ <p style="margin:4px 0 8px;font-size:14px">${who} — ${msg}</p></div></div>
+ <div class="row" id="rk" style="gap:6px"><span style="font-size:13px;color:var(--mute)">${T('분야 불러오는 중…','Loading fields…')}</span></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="btn" id="recGo" style="min-height:40px;padding:6px 14px">${w?T('추천작 보기','Recommend a title'):T('추천 받기','Recommend a book')}</button></div>
+ <div id="recOut"></div></div>`}
 function bookHtml(b,v){return `<div class="book"><h4>${esc(b.t)}</h4><dl>
- <dt>${T('구분','Type')}</dt><dd>${esc(b.k)}</dd><dt>${T('저자','Author')}</dt><dd>${esc(b.a)}</dd><dt>${T('출판사','Publisher')}</dt><dd>${esc(b.p)}</dd>
- <dt>${T('출판년도','Year')}</dt><dd>${esc(b.y)}</dd><dt>ISBN</dt><dd><b>${esc(b.i)}</b></dd></dl>
- <p style="font-size:13px;margin:8px 0">${T('도서관 홈페이지 희망도서 신청에서 ISBN으로 검색하거나, 위 정보를 그대로 입력해 신청하세요.','On the library’s request page, search by ISBN or enter the details above.')}${v.id==='v2'?T(' 교보문고 전자도서관에서 신청해 주세요.',' Please request it in the Kyobo e-book library.'):''}</p>
+ <dt>${T('분야','Field')}</dt><dd>${esc(b.c||'-')}</dd><dt>${T('저자','Author')}</dt><dd>${esc(b.a)}</dd><dt>${T('출판사','Publisher')}</dt><dd>${esc(b.p)}</dd>
+ <dt>${T('출판년도','Year')}</dt><dd>${esc(b.y)}</dd><dt>ISBN</dt><dd><b>${esc(b.i)}</b><br><span style="font-size:12px;color:var(--mute)">${T('책마다 붙는 13자리 고유 번호예요. 이 번호로 검색하면 정확히 찾을 수 있어요.','A unique 13-digit book number — search with it to find the exact book.')}</span></dd></dl>
+ <p style="font-size:13px;margin:8px 0">${v.id==='v1'?T('교보문고 디지털도서관 앱의 통합검색 밑 ‘+희망도서’ 버튼을 눌러 위 정보로 신청하세요.','In the Kyobo Digital Library app, tap “+희망도서” under the search bar and enter the details above.'):T('오디언도서관 앱 홈 화면의 ‘희망도서 신청’ 메뉴에서 이 책을 찾아 신청하세요.','Find this book via the “희망도서 신청” menu in the Audien Library app and request it.')}</p>
  <div class="row"><button type="button" class="mini" id="cpIsbn">${T('ISBN 복사','Copy ISBN')}</button><button type="button" class="mini" id="cpAll">${T('정보 전체 복사','Copy all details')}</button><span id="cpm" style="font-size:13px;color:var(--mute)"></span></div></div>`}
-function bindRec(v){
- const show=b=>{recCur=b;$('#recOut').innerHTML=bookHtml(b,v);
+function waveHtml(x){return `<div class="book"><p style="margin:0 0 4px;font-size:13px;color:var(--waveD);font-weight:700">${T('웨이브온 추천작','WavveOn pick')}</p><h4>${esc(x.t)}</h4>
+ <dl><dt>${T('분야','Genre')}</dt><dd>${esc(x.c)}</dd></dl><p style="margin:8px 0 0;font-size:14px">${esc(x.d)}</p>
+ <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">${T('학술문화관(E9) 4층 지정 좌석 PC 또는 Welcome_KAIST 와이파이에서 Wavve 앱으로 볼 수 있어요.','Watch on a designated 4F PC in E9, or with the Wavve app on Welcome_KAIST Wi-Fi.')}</p></div>`}
+async function bindRec(v){const w=v.id==='v4';recCat='all';
+ const all=await loadBooks(v.id);const rk=$('#rk');if(!rk)return;
+ const cats=[...new Set(all.map(b=>b.c).filter(Boolean))];
+ const paint=()=>app.querySelectorAll('#rk [data-k]').forEach(y=>{const on=y.dataset.k===recCat;y.setAttribute('aria-pressed',on);y.style.cssText=on?'background:var(--ink);color:var(--card)':''});
+ rk.innerHTML=cats.length?['all',...cats].map(c=>`<button type="button" class="mini" data-k="${esc(c)}">${c==='all'?T('전체','All').replace('<span class="en">',' ').replace('</span>',''):esc(c)}</button>`).join(''):'';
+ app.querySelectorAll('#rk [data-k]').forEach(x=>x.onclick=()=>{recCat=x.dataset.k;paint()});paint();
+ const show=b=>{recCur=b;$('#recOut').innerHTML=w?waveHtml(b):bookHtml(b,v);if(w)return;
   const cp=async t=>{try{await navigator.clipboard.writeText(t);$('#cpm').innerHTML=T('복사했어요','Copied')}catch(_){$('#cpm').textContent=t}};
   $('#cpIsbn').onclick=()=>cp(b.i);
   $('#cpAll').onclick=()=>cp(`${b.t} / ${b.a} / ${b.p} / ${b.y} / ISBN ${b.i}`);};
- app.querySelectorAll('#rk [data-k]').forEach(x=>x.onclick=()=>{recKind=x.dataset.k;app.querySelectorAll('#rk [data-k]').forEach(y=>{const on=y.dataset.k===recKind;y.setAttribute('aria-pressed',on);y.style.cssText=on?'background:var(--ink);color:var(--card)':''})});
- $('#recGo').onclick=async()=>{const all=await loadBooks(v.id);const L=(v.id==='v2'||recKind==='all')?all:all.filter(b=>b.k===recKind);
-  if(!L.length){$('#recOut').innerHTML=`<p class="err">${T('목록을 불러오지 못했어요.','Could not load the list.')}</p>`;return}
+ $('#recGo').onclick=()=>{const L=recCat==='all'?all:all.filter(b=>b.c===recCat);
+  if(!L.length){$('#recOut').innerHTML=`<p class="err">${w?T('추천작을 준비 중이에요.','Picks are coming soon.'):T('추천 목록을 준비 중이에요. 앱에서 읽고 싶은 책을 직접 검색해 보세요!','The list is being prepared. Search the app for a book you like!')}</p>`;return}
   const a=new Uint32Array(1);crypto.getRandomValues(a);show(L[a[0]%L.length])};
 }
-function viewProof(i){
- const v=V[i],p=v.proof;let data=null;
+function viewTry(i){
+ const v=V[i],p=v.proof||v.after;
  app.innerHTML=sceneShell(v,`<div class="scene"><div><div class="npc">${npcSvg(v.npc)}<div class="bubble">${T(p[0],p[1])}</div></div>
-  <div class="row" style="margin:16px 0"><a class="btn" style="background:var(--gold);color:#14203f;text-decoration:none" href="https://library.kaist.ac.kr" target="_blank" rel="noopener">${T('KAIST 도서관 바로가기 ↗','Go to KAIST Library ↗')}</a><span style="font-size:13px;color:var(--mute)">library.kaist.ac.kr</span></div>
+  <p style="margin:16px 0 8px;font-size:14px"><b>${v.id==='v1'?T('앱: 교보문고 디지털도서관','App: Kyobo Digital Library'):v.id==='v2'?T('앱: 오디언도서관','App: Audien Library'):T('웨이브온 이용: 학술문화관(E9) 안에서','WavveOn: inside E9 only')}</b></p>
   ${recBox(v)}
-  ${(me.proofs||{})[v.id]?`<p class="prize" style="display:block">${T('신청 인증을 이미 올렸어요. 고마워요! 다시 올려도 돼요.','You already uploaded your proof. Thank you! You can upload again.')}</p>`:''}
-  <label class="f">${T('신청 완료 화면 캡처 (선택)','Screenshot of the completed request (optional)')}<input type="file" id="pf" accept="image/*"></label>
-  <img id="pv" alt="" style="display:none;max-width:100%;max-height:260px;margin-top:12px;border-radius:12px;border:2px solid var(--line)">
-  <div class="err" id="pm" role="status"></div>
-  <div class="row"><button class="btn" id="up" disabled>${T('신청 인증 올리기','Upload proof')}</button><button class="btn ghost" id="skip">${T('건너뛰고 지도로','Skip to the map')}</button><button class="btn ghost" id="again">${T('방법 다시 보기','Review the steps')}</button></div>
-  <p style="font-size:13px;color:var(--mute)">${T('신청 인증은 선택이에요. 나중에 이 마을에 다시 들어와서 올려도 돼요.','Proof is optional. You can come back to this village and upload it later.')}</p>
-  </div><div><div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;${T('이런 화면을 캡처하세요','Capture a screen like this')}</div><ul>${p[2].map((t,k)=>`<li class="${k===p[3]?'hi':''}">${esc(t)}</li>`).join('')}</ul></div></div></div>`);
+  <div class="row" style="margin-top:16px"><button class="btn" id="toMap">${T('지도로 돌아가기','Back to the map')}</button><button class="btn ghost" id="again">${T('방법 다시 보기','Review the steps')}</button></div>
+  </div><div><div class="mock"><div class="bar"><i></i><i></i><i></i>&nbsp;${v.id==='v4'?T('이용 방법 요약','How to watch'):T('이렇게 신청하면 끝!','That’s how to request')}</div><ul>${p[2].map((t,k)=>`<li class="${k===p[3]?'hi':''}">${esc(t)}</li>`).join('')}</ul></div></div></div>`);
  $('#back').onclick=viewMap;bindRec(v);
- $('#again').onclick=()=>viewVillage(i,true);$('#skip').onclick=viewMap;
- $('#pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#pm').innerHTML='';
-  try{data=await shrink(f);const pv=$('#pv');pv.src=data;pv.style.display='block';$('#up').disabled=false}
-  catch(_){$('#pm').innerHTML=T('이미지를 읽지 못했어요. 다른 파일을 골라 주세요.','Could not read that image. Try another file.')}};
- $('#up').onclick=async()=>{if(!data)return;const b=$('#up');b.disabled=true;$('#pm').innerHTML=T('올리는 중…','Uploading…');
-  try{if(!local)await api({action:'proof',idNo:me.idNo,phone:me.phone,village:v.id,image:data});
-   me.proofs={...(me.proofs||{}),[v.id]:1};me.stamps={...me.stamps,[v.id]:me.stamps[v.id]||Date.now()};await save();
-   $('#pm').innerHTML=`<span class="pop" style="display:inline-block;color:var(--ink)">${T('인증 완료! 신청해 줘서 고마워요.','Uploaded! Thanks for requesting a book.')}</span>`;setTimeout(viewMap,1100)}
-  catch(_){b.disabled=false;$('#pm').innerHTML=T('올리지 못했어요. 잠시 후 다시 눌러 주세요.','Upload failed. Please try again.')}};
+ $('#again').onclick=()=>viewVillage(i,true);$('#toMap').onclick=()=>V.every(x=>done(x.id))?viewCert():viewMap();
 }
 let wallDocs=[];
-let LETTER_PH='예: 연구실 생활이 힘들 땐 4층 소설 서가로 도망치세요 / e.g. When lab life gets hard, escape to the novels on the 4th floor';
+let LETTER_PH='예: 새벽 코딩 메이트 고마워, 그래도 리포트는 내가 쓸게! / e.g. Thanks for being my 3 a.m. coding buddy — I’ll still write my own reports!';
 let myLikes=new Set(),counts={};
 const likeCount=d=>(d.likes||0);
 const myLetterId=()=>myKey;
@@ -415,7 +434,7 @@ function noteHtml(d,k){const mine=d.id&&d.id===myLetterId(),on=myLikes.has(d.id)
 function wallHtml(){if(!wallDocs.length)return `<p style="color:var(--mute)">${T('아직 편지가 없어요. 첫 편지를 남겨 주세요!','No letters yet. Be the first!')}</p>`;
  return `<div class="wall">${wallDocs.slice(0,30).map(noteHtml).join('')}</div>`}
 function redrawWalls(){const w=$('#wall');if(w)w.innerHTML=wallHtml();drawPlaza()}
-const PRIZE=()=>`<div class="prize"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="flex:none"><rect x="4" y="12" width="22" height="15" rx="2" fill="#ff7a8a"/><rect x="2" y="8" width="26" height="6" rx="2" fill="#d94b5e"/><rect x="13" y="8" width="4" height="19" fill="#ffcf4a"/><path d="M15 8 C 9 1 4 6 9 8 M15 8 C 21 1 26 6 21 8" stroke="#d94b5e" stroke-width="2.5" fill="none"/></svg><div>${T('종이마을·전자마을 튜토리얼과 한 줄 편지까지 세 마을을 완료하면 경품 응모! 이북리더기 7대 — 좋아요 1위 편지 1명 + 친구 추천왕 1명 + 추첨 5명','Finish both tutorials and a one-line letter to enter! 7 e-readers — most-liked letter 1, top referrer 1, 5 drawn')}</div></div>`;
+const PRIZE=()=>`<div class="prize"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="flex:none"><rect x="4" y="12" width="22" height="15" rx="2" fill="#ff7a8a"/><rect x="2" y="8" width="26" height="6" rx="2" fill="#d94b5e"/><rect x="13" y="8" width="4" height="19" fill="#ffcf4a"/><path d="M15 8 C 9 1 4 6 9 8 M15 8 C 21 1 26 6 21 8" stroke="#d94b5e" stroke-width="2.5" fill="none"/></svg><div>${T('네 마을을 모두 완료하면 경품 응모! 이북리더기 7대 — 좋아요 1위 편지 1명 + 친구 추천왕 1명 + 추첨 5명. 행사 기간에 e-Book·오디오북 앱에서 희망도서를 신청하면 추첨 당첨 확률이 높아져요.','Finish all four villages to enter! 7 e-readers — most-liked letter 1, top referrer 1, 5 drawn. Requesting books in the e-Book/audiobook apps during the event boosts your draw chance.')}</div></div>`;
 let pzRole='all',pzShow=60,pzBack=null,pzSort='new';
 function plazaList(){const L=[...wallDocs];return pzSort==='like'?L.sort((a,b)=>likeCount(b)-likeCount(a)):L}
 function plazaBody(){const L=plazaList();
@@ -427,7 +446,7 @@ function drawPlaza(){const box=$('#pzbox');if(!box)return;
  box.innerHTML=plazaBody();const m=$('#more');if(m)m.onclick=()=>{pzShow+=60;drawPlaza()}}
 function viewPlaza(back){pzBack=back||viewMap;pzShow=60;
  app.innerHTML=`<div style="background:var(--gold);padding:14px clamp(18px,3vw,28px)" class="row"><button class="btn ghost" id="back" style="background:#ffffffcc;color:#14203f;border:0">← ${T('돌아가기','Back')}</button><h2 style="font-size:28px;color:#14203f">${T('광장 게시판','Plaza board')}</h2><span id="pzn" style="margin-left:auto;color:#14203f;font-weight:700;font-size:14px"></span></div>
-  <div class="pad"><p style="margin-top:0">${T('KAIST 구성원들이 남긴 한 줄 편지예요. 마음에 드는 편지에 좋아요를 눌러 주세요.','One-line letters from the KAIST community. Like your favourites.')}</p>${PRIZE()}
+  <div class="pad"><p style="margin-top:0">${T('KAIST 구성원들이 ‘내 일상에 들어온 AI’에게 남긴 한 줄 편지예요. 마음에 드는 편지에 좋아요를 눌러 주세요.','One-line letters to AI from the KAIST community. Like your favourites.')}</p>${PRIZE()}
   <div class="row" id="sort" style="margin-bottom:8px">${[['new','최신순','Newest'],['like','좋아요순','Most liked']].map(o=>`<button class="mini" data-s="${o[0]}" aria-pressed="${pzSort===o[0]}" style="${pzSort===o[0]?'background:var(--ink);color:var(--card)':''}">${o[1]} ${o[2]}</button>`).join('')}</div>
   <div id="pzbox"></div></div>`;
  $('#back').onclick=()=>pzBack();
@@ -442,11 +461,11 @@ function viewLetter(v){
  const mine=me.letter||'';
  app.innerHTML=sceneShell(v,`<div class="npc">${npcSvg('letter')}<div class="bubble">${T(v.hello[0],v.hello[1])}</div></div>
   <form id="lf" style="display:grid;gap:10px;margin-top:18px;max-width:640px">
-   <label class="f">${T('한 줄 편지 (80자 이내)','One-line letter (up to 80 characters)')}<textarea id="lt" rows="2" maxlength="80" placeholder="${esc(LETTER_PH)}">${esc(mine)}</textarea></label>
+   <label class="f">${T('AI에게 보내는 한 줄 편지 (80자 이내)','One-line letter to AI (up to 80 characters)')}<textarea id="lt" rows="2" maxlength="80" placeholder="${esc(LETTER_PH)}">${esc(mine)}</textarea></label>
    <div class="err" id="le" role="status"></div>
    <div class="row"><button class="btn" type="submit">${T(mine?'편지 고치기':'편지 부치기',mine?'Update letter':'Send letter')}</button></div></form>
   <div class="row" style="justify-content:space-between;margin-top:26px"><h3 style="font-size:22px">${T('최근 편지','Latest letters')}</h3><button class="btn ghost" id="toPz">${T('광장 게시판 전체 보기','See the whole Plaza board')}</button></div><div id="wall">${wallHtml()}</div>`);
- $('#toPz').onclick=()=>viewPlaza(()=>viewVillage(2));
+ $('#toPz').onclick=()=>viewPlaza(()=>viewVillage(V.findIndex(x=>x.id==='v3')));
  $('#back').onclick=viewMap;
  loadWall();
  $('#lf').onsubmit=async e=>{e.preventDefault();const t=$('#lt').value.trim();
@@ -455,9 +474,9 @@ function viewLetter(v){
   {const old=wallDocs.find(d=>d.id&&d.id===myKey);wallDocs=[{id:myKey,nickname:me.nickname,text:t,likes:old?old.likes:0},...wallDocs.filter(d=>d.nickname!==me.nickname&&!(d.id&&d.id===myKey))];}
   V.every(x=>done(x.id))?viewCert():viewMap();};
 }
-let SHARE_URL=(location.origin+location.pathname);
-let SHARE_KO='[KAIST 도서관 마을 탐험] 세 마을을 돌고 이북리더기 경품에 응모해요! 등록할 때 추천인 칸에 {학번} 를 적어 주세요.';
-let SHARE_EN='[KAIST Library Village] Explore three villages and enter the e-reader draw! Enter {학번} as your referrer when you register.';
+let SHARE_URL='https://kaist1004.github.io/library-village/'; // 기본 공유 링크 (시트 '게임 문구'의 share.url로 바꿀 수 있음)
+let SHARE_KO='[KAIST 도서관 전자마을 탐험] 네 마을을 돌고 이북리더기 경품에 응모해요! 등록할 때 추천인 칸에 {학번} 를 적어 주세요.';
+let SHARE_EN='[KAIST Library e-Village] Explore four villages and enter the e-reader draw! Enter {학번} as your referrer when you register.';
 function shareText(){const id=me?me.idNo:'',f=x=>x.split('{학번}').join(id).split('{링크}').join(SHARE_URL);
  const body=[SHARE_KO,SHARE_EN].filter(Boolean).map(f).join('\n');return (SHARE_KO+SHARE_EN).includes('{링크}')?body:body+'\n'+SHARE_URL}
 function shareBox(){return `<div class="prize" style="display:block"><b>${T('친구에게 공유하기','Share with friends')}</b>
@@ -469,20 +488,49 @@ function bindShare(){const b=$('#shareC');if(!b)return;b.onclick=async()=>{const
 function viewCert(){
  app.innerHTML=`<div class="cert"><svg viewBox="0 0 120 120" width="120" height="120" class="pop" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="var(--gold)"/><circle cx="60" cy="60" r="42" fill="none" stroke="#14203f" stroke-width="4" stroke-dasharray="6 6"/><path d="M38 62 l14 14 l30 -32" stroke="#14203f" stroke-width="9" fill="none" stroke-linecap="round"/></svg>
   <h2>${T(`${esc(me.nickname)}님, 탐험 완료!`,`${esc(me.nickname)}, tutorial complete!`)}</h2>
-  <p>${T('세 마을을 모두 완료해서 경품에 응모됐어요! 이제 인쇄도서와 전자도서를 직접 신청할 수 있어요.','All three villages done — you’re entered into the prize draw! You can now request print books and e-books yourself.')}</p>
-  <div style="display:flex;justify-content:center;margin:18px 0">${stampsHtml()}</div><div style="max-width:560px;margin:0 auto 14px;text-align:left">${PRIZE()}${shareBox()}</div>
+  <p>${T('네 마을을 모두 완료해서 경품에 응모됐어요! 3월 31일까지 앱에서 희망도서를 신청하면 당첨 확률이 더 높아져요.','All four villages done — you’re in the prize draw! Request books in the apps by March 31 to boost your chances.')}</p>
+  <div style="max-width:560px;margin:0 auto 18px"><img id="certImg" alt="참여 인증서 / Certificate" style="width:100%;border:3px solid #14203f;display:none"><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="certDl" disabled>${T('참여 인증서 이미지 저장','Save certificate image')}</button></div><p style="font-size:13px;color:var(--mute);margin:6px 0 0">${T('휴대폰에서는 이미지를 길게 눌러 저장할 수도 있어요. SNS에 자랑해 주세요!','On a phone you can also long-press the image to save it.')}</p></div>
+  <div style="max-width:560px;margin:0 auto 14px;text-align:left">${PRIZE()}${shareBox()}</div>
   <div class="row" style="justify-content:center"><button class="btn ghost" id="bm">${T('지도로 돌아가기','Back to map')}</button><button class="btn ghost" id="np">${T('다른 사람으로 시작','New explorer')}</button></div></div>`;
  $('#bm').onclick=viewMap;bindShare();
  $('#np').onclick=()=>{try{localStorage.removeItem(KEY)}catch(_){}me=null;wallDocs=[];myLikes=new Set();myKey='';setWho();viewStart()};
+ makeCert().then(url=>{const im=$('#certImg');if(!im)return;im.src=url;im.style.display='block';const b=$('#certDl');b.disabled=false;
+  b.onclick=()=>{const a=document.createElement('a');a.href=url;a.download='KAIST도서관_전자마을탐험_참여인증서.png';document.body.appendChild(a);a.click();a.remove()}}).catch(()=>{});
 }
+async function makeCert(){
+ try{await Promise.all(['28px "Do Hyeon"','20px "DotGothic16"'].map(f=>document.fonts.load(f)))}catch(_){}
+ const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ const px=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)};
+ px(0,0,W,H,'#2459d6');for(let y=0;y<H;y+=40)for(let x=(y/40%2)*30;x<W;x+=60)px(x+6,y+14,18,4,'#ffffff22');
+ px(60,60,W-120,H-120,'#14203f');px(76,76,W-152,H-152,'#fff8e6');
+ for(let x=76;x<W-76;x+=24){px(x,76,12,12,'#ffcf4a');px(x+12,H-88,12,12,'#ffcf4a')}
+ const sp=(k,x,y,s)=>{SPR[k].forEach((row,yy)=>[...row].forEach((ch,xx)=>{if(ch!=='.'&&PAL[ch])px(x+xx*s,y+yy*s,s,s,PAL[ch])}))};
+ g.textAlign='center';g.fillStyle='#14203f';
+ g.font='34px "DotGothic16","Do Hyeon",monospace';g.fillText('2027 KAIST LIBRARY e-VILLAGE',W/2,180);
+ g.font='84px "Do Hyeon","Noto Sans KR",sans-serif';g.fillText('참여 인증서',W/2,290);
+ g.font='30px "DotGothic16","Do Hyeon",monospace';g.fillStyle='#5a6789';g.fillText('Certificate of Participation',W/2,340);
+ g.fillStyle='#14203f';g.font='64px "Do Hyeon","Noto Sans KR",sans-serif';const nm=String(me.nickname||'');g.fillText(nm,W/2,470);
+ px(W/2-220,492,440,6,'#ffcf4a');
+ g.fillStyle='#14203f';g.font='32px "Do Hyeon","Noto Sans KR",sans-serif';
+ ['위 탐험가는 2027 KAIST 도서관 전자마을 탐험에서','e-Book·오디오북·웨이브온·편지 마을을','모두 완료하였기에 이 인증서를 드립니다.'].forEach((t,i)=>g.fillText(t,W/2,570+i*48));
+ const ks=['e','audio','wave','letter'],cs=V.map(v=>getComputedStyle(document.documentElement).getPropertyValue(v.c.slice(4,-1)).trim()||'#ffcf4a');
+ V.forEach((v,i)=>{const bx=130+i*215,by=760;px(bx,by,170,200,'#14203f');px(bx+6,by+6,158,188,cs[i]);sp(ks[i],bx+37,by+22,6);
+  g.fillStyle='#14203f';g.font='23px "Do Hyeon","Noto Sans KR",sans-serif';g.fillText(v.ko,bx+85,by+160);g.font='16px "DotGothic16",monospace';g.fillText('CLEAR!',bx+85,by+184)});
+ const d=new Date(),ds=`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`;
+ g.fillStyle='#14203f';g.font='34px "Do Hyeon","Noto Sans KR",sans-serif';g.fillText(ds,W/2,1060);
+ g.font='44px "Do Hyeon","Noto Sans KR",sans-serif';g.fillText('KAIST 도서관',W/2,1130);
+ g.font='20px "DotGothic16",monospace';g.fillStyle='#5a6789';g.fillText('KAIST LIBRARY · library.kaist.ac.kr',W/2,1172);
+ sp('lib1',W-260,1000,9);
+ return c.toDataURL('image/png')}
 async function loadWall(){
  if(local)return;
  try{const j=await api({action:'letters',idNo:me?me.idNo:'',phone:me?me.phone:''});wallDocs=j.letters;myLikes=new Set(j.mine||[]);myKey=j.myKey||'';redrawWalls()}catch(_){}
 }
 async function loadGuide(){if(local)return;try{const j=await api({action:'guide'});const g=j.guide||{};
- for(const k of ['v1','v2']){const L=(g[k]||[]).filter(x=>x.ko);if(L.length){const v=V.find(x=>x.id===k);v.steps=L.map(x=>[x.ko,x.en||'',x.shots.length?x.shots:[' '],x.hi||0])}}
+ for(const k of ['v1','v2','v4']){const L=(g[k]||[]).filter(x=>x.ko);if(L.length){const v=V.find(x=>x.id===k);v.steps=L.map(x=>[x.ko,x.en||'',x.shots.length?x.shots:[' '],x.hi||0])}}
  const t=j.texts||{},g2=k=>t[k]&&t[k].ko?t[k]:null;
  for(const v of V){const id=v.id,h=g2(id+'.hello');if(h)v.hello=[h.ko,h.en||''];
+  if(v.after){const af=g2(id+'.after');if(af){v.after[0]=af.ko;v.after[1]=af.en||''}}
   if(v.proof){const pr=g2(id+'.proof');if(pr){v.proof[0]=pr.ko;v.proof[1]=pr.en||''}
    const sh=[1,2,3].map(n=>g2(id+'.proof.shot'+n)).filter(Boolean).map(x=>x.ko);if(sh.length){v.proof[2]=sh;const hi=parseInt((g2(id+'.proof.hi')||{}).ko,10);v.proof[3]=Math.max(0,Math.min(sh.length-1,(hi||1)-1))}}
   if(v.quiz){const q=g2(id+'.quiz.q'),r=g2(id+'.quiz.right');if(q){v.quiz[0]=q.ko;v.quiz[1]=q.en||''}
