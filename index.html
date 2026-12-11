@@ -218,7 +218,7 @@ function viewStart(){
  const pzI=app.querySelector('.isle.plaza');if(pzI){pzI.onclick=()=>viewPlaza(viewStart);pzI.setAttribute('tabindex','0');pzI.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();viewPlaza(viewStart)}}}
 }
 async function storeInfo(n){if(!local)await api({action:'update',idNo:me.idNo,phone:me.phone,newIdNo:n.idNo,newPhone:n.phone,role:n.role,nickname:n.nickname})}
-async function wipeMe(){if(!local)await api({action:'delete',idNo:me.idNo,phone:me.phone});try{localStorage.removeItem(KEY)}catch(_){}}
+async function wipeMe(){if(!local){try{await api({action:'delete',idNo:me.idNo,phone:me.phone})}catch(e){const m=String(e&&e.message||'');if(!/not registered|taken|pin|auth/i.test(m))throw e}}try{localStorage.removeItem(KEY)}catch(_){}} // 시트에 기록이 없거나(예전 시트·이미 삭제) PIN이 안 맞으면 이 기기 기록만 지움
 function viewLogin(){
  app.innerHTML=`<div class="pad"><h2 style="font-size:30px;margin-bottom:16px">${T('이어 하기','Continue')}</h2>
  <form class="reg" id="lg" novalidate>
@@ -338,7 +338,7 @@ function mapSvg(preview){
 function viewMap(){
  const all=V.every(v=>done(v.id));
  const ni=V.findIndex((v,i)=>!done(v.id)&&unlocked(i));
- const nv=ni>=0?V[ni]:null, needProof=nv&&learned(nv.id);
+ const nv=ni>=0?V[ni]:null, needProof=false;
  const pend=V.filter(v=>!done(v.id)&&learned(v.id));
  app.innerHTML=`${mapSvg(false)}<div class="pad"><div class="row" style="justify-content:space-between">
   <h2 style="font-size:26px">${all?T('모든 마을을 탐험했어요!','You explored every village!'):needProof?T(`${nv.ko} 신청 인증이 남았어요`,`${nv.en}: upload your proof`):T(`${nv.ko}로 가볼까요?`,`Shall we head to ${nv.en}?`)}</h2>
@@ -542,7 +542,9 @@ async function loadGuide(){if(local)return;try{const j=await api({action:'guide'
 function boot(){
  loadGuide();
  if(local)banner('미리보기 모드: 저장 주소(API_URL)가 아직 설정되지 않아 기록이 저장되지 않아요.','Preview mode: progress is not saved yet.');
- try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.idNo){me={stamps:{},...v};setWho();viewMap();return}}catch(_){}
+ try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.idNo){me={stamps:{},...v};
+  // 예전 버전(인증해야 스탬프) 기록: 퀴즈만 통과한 마을은 이제 스탬프로 인정
+  for(const k of Object.keys(me.learned||{}))if(!me.stamps[k])me.stamps={...me.stamps,[k]:me.learned[k]};setWho();viewMap();return}}catch(_){}
  viewStart();
 }
 boot();
